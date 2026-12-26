@@ -1,5 +1,10 @@
 # BoloCircuit
 
+## Live demo
+
+[Open the deployed BoloCircuit lab](https://bolocircuit-sarvam-lab.onrender.com)
+
+
 **Why is the LED dark?** Make a prediction in your own language, measure a virtual circuit and explain which reading changed your mind. Then find a different fault without hints.
 
 Sarvam Year-End Hackathon 2026 · Learn a New Skill · Divyanshu Kumar, DIT University
