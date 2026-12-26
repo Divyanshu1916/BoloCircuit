@@ -1,0 +1,84 @@
+1
+00:00:00,000 --> 00:00:03,000
+One dark LED. Four possible faults. Which one would you test first?
+
+2
+00:00:03,000 --> 00:00:05,000
+Choose the language you use in the lab.
+
+3
+00:00:05,000 --> 00:00:06,700
+My first guess in Hindi is a loose jumper.
+
+4
+00:00:06,700 --> 00:00:08,300
+My first guess in Hindi is a loose jumper.
+
+5
+00:00:08,300 --> 00:00:09,600
+If the jumper is loose, B should read zero volts.
+
+6
+00:00:09,600 --> 00:00:12,000
+If the jumper is loose, B should read zero volts.
+
+7
+00:00:12,000 --> 00:00:15,500
+It reads 5 V. Power made it past the jumper.
+
+8
+00:00:15,500 --> 00:00:18,000
+Does that voltage also reach C?
+
+9
+00:00:18,000 --> 00:00:21,200
+Yes. Both sides of the resistor read 5 V. No drop means no current.
+
+10
+00:00:21,200 --> 00:00:22,600
+Let’s try reconnecting the jumper anyway.
+
+11
+00:00:22,600 --> 00:00:24,700
+Still dark. The wrong repair changes nothing.
+
+12
+00:00:24,700 --> 00:00:26,200
+Flip the LED to restore the path.
+
+13
+00:00:26,200 --> 00:00:29,300
+Now C reads 2 V, and 9.09 mA flows through the LED.
+
+14
+00:00:29,300 --> 00:00:31,800
+Write down the evidence that changed your mind.
+
+15
+00:00:31,800 --> 00:00:34,300
+The lab book keeps the first guess and both attempts.
+
+16
+00:00:34,300 --> 00:00:36,400
+Same symptom. A different board. No shortlist this time.
+
+17
+00:00:36,400 --> 00:00:38,200
+B is at 3.6 V. Now check C.
+
+18
+00:00:38,200 --> 00:00:40,300
+C is at zero. The break is between B and C.
+
+19
+00:00:40,300 --> 00:00:41,900
+Replace the open resistor.
+
+20
+00:00:41,900 --> 00:00:43,100
+The current is back.
+
+21
+00:00:43,100 --> 00:00:45,000
+Two correct predictions. One repair.
+

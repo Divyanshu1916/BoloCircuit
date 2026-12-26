@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f8">
+  <meta name="description" content="An electronics fault lab. Predict a voltage, test the board and teach back the fix in your own language.">
+  <title>BoloCircuit • Electronics lab</title>
+  <link rel="icon" href="./icon.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./engine.js"></script>
+  <script defer src="./languages.js"></script>
+  <script defer src="./board.js"></script>
+  <script defer src="./speech.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <div class="brand"><img src="./icon.svg" width="36" height="36" alt="">BoloCircuit</div>
+    <nav aria-label="Laboratory">
+      <button class="current" data-act="home"><i data-i="chip"></i>Workbench</button>
+      <button data-act="book"><i data-i="book"></i>Lab book<span id="count"></span></button>
+      <button data-act="guide"><i data-i="help"></i>Field guide</button>
+    </nav>
+    <div class="pref">
+      <label class="picker"><i data-i="globe"></i><select id="language" aria-label="Practice language"></select><i data-i="down"></i></label>
+      <button class="circle" data-act="settings" title="Connection and privacy" aria-label="Connection and privacy"><i data-i="settings"></i></button>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <div class="intro">
+      <div><div class="kicker" id="kicker"></div><h1 id="title"></h1></div>
+      <div class="actions"><button class="quiet" data-act="reset"><i data-i="reset"></i>Restart</button>
+        <button id="switch" class="outline" data-act="switch"></button>
+      </div>
+    </div>
+    <div class="bench">
+      <section class="device" aria-label="Interactive circuit board">
+        <div class="device-bar"><span><i data-i="chip"></i><span class="desk-label">Circuit board</span><span id="mobile-spec"></span></span><span class="mono" id="state"></span></div>
+        <div id="board" role="group" aria-label="Board test points"></div>
+        <div id="readings" aria-live="polite"></div>
+      </section>
+      <section id="coach" class="coach" aria-label="Lab coach"></section>
+    </div>
+    <div class="bottom">
+      <div><i data-i="ground"></i> All voltages are measured against ground.</div>
+      <div class="bench-links">
+        <a href="./demo.html" target="_blank" rel="noopener">Watch the 45s demo</a>
+        <a href="./resources.html" target="_blank" rel="noopener">Sarvam resources</a>
+        <button data-act="settings" id="connection"></button>
+      </div>
+    </div>
+    <div id="feedback" role="status" aria-live="polite"></div>
+  </main>
+  <dialog id="window" aria-labelledby="modalTitle"><div id="inside"></div></dialog>
+  <noscript>Please enable JavaScript to use this circuit simulation.</noscript>
+</body>
+</html>

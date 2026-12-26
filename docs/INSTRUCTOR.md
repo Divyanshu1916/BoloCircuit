@@ -1,0 +1,60 @@
+# Instructor follow-ups
+
+These two optional tools run on an instructor’s computer. Both start in local preview mode. The public workbench does not start either tool. **Live sessions need separate access and can incur charges.** The automated tests use simulated SDK and CLI responses. No live Voice Agents or Cowork session has been verified.
+
+## Rehearse without an account
+
+Use Python 3.11 or later. Solve a board in BoloCircuit, finish the explanation step, then open **Lab book** and select **Export lab book**. Keep the downloaded JSON outside the repository. It can contain personal notes. Use a synthetic example for your first run.
+
+From the repository root, replace the path in each command with the actual local path. Windows users can substitute `py -3.11` for `python` if needed.
+
+```sh
+python tools/voice_viva.py "../BoloCircuit-lab-book.json"
+python tools/cowork_review.py "../BoloCircuit-lab-book.json"
+python -B -m unittest discover -s tests -p test_instructor.py
+```
+
+The first preview shows the latest board and an oral practice question. The second prints the exact teaching prompt and counts it would submit. Neither requires a network, microphone, SDK, CLI or credentials.
+
+The reader accepts a UTF-8 JSON array of 1–20 solved boards in their exported order, newest first. It checks the supply and resistance against the workbench choices, validates unique probes and possible predictions, requires readings that identify one fault, and checks the repair sequence and restored circuit. The input limits are 512 KiB and 2,048 repair attempts per board. The tools discard notes, names, dates, locale and other unrelated fields. Export files are editable, so validation shows consistency with the simulator rather than proof of individual performance.
+
+## Spoken viva with Sarvam Voice Agents
+
+Use this for a short oral follow-up on the newest repair. Obtain permission from the speaker before opening a mic. Keep other people out of earshot. A live session sends microphone audio to Sarvam. Review the agent’s recording, transcript and retention settings first.
+
+1. In [Voice Agents](https://docs.sarvam.ai/voice-agents/quickstart), prepare a dedicated tutor with a supported language and no external actions. Add three text [input variables](https://docs.sarvam.ai/voice-agents/build/variables-personalization) called `board_spec`, `probe_results` and `repair_result`. Insert them with the canvas variable picker. Commit the agent version. The SDK uses the latest committed version.
+2. For the tutor instructions, try the text below. Use the variable picker for each `@` reference.
+3. Install PortAudio for your operating system, then install the [Python SDK with microphone support](https://docs.sarvam.ai/voice-agents/deploy/sdks/python) in a virtual environment with `python -m pip install "sarvam-conv-ai-sdk[all]"`. Use a working microphone and speakers or a headset.
+4. Set `SARVAM_VOICE_ORG_ID`, `SARVAM_VOICE_WORKSPACE_ID`, `SARVAM_VOICE_APP_ID` and `SARVAM_VOICE_API_KEY` in the current process environment using your [Voice Agents settings](https://docs.sarvam.ai/voice-agents/settings/api-key). These tools do not load the Node server’s .env file. Never commit keys or pass them on the command line.
+5. Review the preview. When the speaker is ready, start one session.
+
+> Coach a learner on a simulated LED circuit. The board is @board_spec. Before the repair, @probe_results. After the repair the learner @repair_result. Ask which reading challenged their first prediction. Let them answer before asking what would happen if resistance doubled. Compare their reasoning with the measurements. Do not ask for personal information, give real wiring instructions or award a grade. End the call after the second answer.
+
+```sh
+python tools/voice_viva.py "../BoloCircuit-lab-book.json" --start
+```
+
+The [SDK](https://pypi.org/project/sarvam-conv-ai-sdk/) receives the three preview fields, a new random session identifier and the configured agent identifiers. Its audio interface streams 16 kHz mono audio. The script does not save recordings or transcripts. The provider may retain session data. Press Ctrl+C to stop. The client requests shutdown after two minutes, including connection time. On timeout, check the provider dashboard before trying again.
+
+## Plan a follow-up exercise with Cowork
+
+Use a dedicated, pre-existing [Indus Cowork](https://www.sarvam.ai/indus-cowork) tutor that you can access. Availability is restricted. Configure it to answer only in text, with no connected apps, tools, triggers or external actions. The [official command reference](https://docs.sarvam.ai/managed-agents/cli/commands) allows the run command for visible Cowork agents. The script cannot verify the product type from the agent ID alone. Confirm the ID in Cowork before sending. A generic Managed Agent does not demonstrate Cowork use.
+
+Install the [official Sarvam CLI](https://docs.sarvam.ai/managed-agents/cli/install) with Node.js 18 or later. In a terminal without an existing `SARVAM_API_KEY` override, run the following.
+
+```sh
+npm install -g @sarvam/cli
+sarvam login
+sarvam whoami
+sarvam agents list
+```
+
+Set `SARVAM_COWORK_AGENT_ID` to your dedicated tutor’s ID in the process environment. Verify the active profile and workspace. The script uses the stored CLI login. Both tools accept IDs of up to 128 letters, digits, underscores or hyphens, starting with a letter or digit.
+
+A typical two-board preview reports one successful first repair out of two (50%), one correct B prediction out of two, and two correct C predictions out of two. A with no predictions is untested. Counts describe solved attempts on one device. They do not measure unique learners or learning gains. Small groups can still be identifiable. Use only approved, non-sensitive practice records.
+
+```sh
+python tools/cowork_review.py "../BoloCircuit-lab-book.json" --send
+```
+
+Only the fixed lesson request and the computed counts and percentage are sent as message text. The command passes the request over standard input to `sarvam agents run <agent-id> -`. It does not attach the file, pass the notes, create agents or change agent settings. It displays the final teaching suggestion from the [completion event](https://docs.sarvam.ai/managed-agents/features/streaming-and-events). Check the proposed exercise against the circuit model. The CLI timeout is 75 seconds. If no reply is confirmed, check the remote session before retrying to avoid duplicate charges.

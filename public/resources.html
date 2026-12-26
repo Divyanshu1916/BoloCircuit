@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Explore the Sarvam tools behind BoloCircuit, set up a private server key and find the official hackathon guides, examples and support links.">
+  <title>Sarvam resources · BoloCircuit</title>
+  <link rel="icon" href="./icon.svg">
+  <style>
+    @font-face{font-family:Text;src:url('./fonts/text.woff') format('woff');font-weight:400;font-display:swap}
+    @font-face{font-family:Text;src:url('./fonts/bold.woff') format('woff');font-weight:700;font-display:swap}
+    @font-face{font-family:Display;src:url('./fonts/display.woff') format('woff');font-weight:700;font-display:swap}
+    :root{--ink:#171c26;--grey:#535e6e;--line:#dfe2e8;--rust:#a43508;--orange:#ff713c;--warm:#fff2e9;--paper:#f5f6f8;
+      font:100%/1.48 Text,Arial,sans-serif;color:var(--ink);background:var(--paper)}
+    *{box-sizing:border-box}
+    body,h1,h2,h3,p,ul,dl,dd{margin:0}
+    a{color:inherit;text-underline-offset:.21em;text-decoration-thickness:1px}
+    a:hover{color:var(--rust)}
+    a:focus-visible{outline:3px solid #2169d8;outline-offset:3px;border-radius:.25rem}
+    .skip{position:absolute;top:-10rem;left:1rem;padding:.6rem 1rem;background:white;z-index:1}
+    .skip:focus{top:.7rem}
+    .wrap{width:min(77.5rem,92%);margin-inline:auto}
+    header{background:white;border-bottom:1px solid var(--line)}
+    .bar,.brand,nav,footer,.intro,h2,.setup,.lab{display:flex;align-items:center}
+    .bar,footer,.intro{justify-content:space-between;gap:1.2rem}
+    .bar{min-height:4.625rem}
+    .brand{font:700 1.58rem Display,Text,sans-serif;letter-spacing:-.065em;gap:.6rem;text-decoration:none}
+    nav{gap:1.5rem;font-size:.94rem;font-weight:bold}
+    nav a{padding:.7rem 0}
+    .back{padding:.68rem 1rem;border-radius:.75rem;background:var(--orange);text-decoration:none}
+    .back:hover{background:#ff8659;color:var(--ink)}
+    .intro{padding:2.35rem 0 1.7rem;align-items:flex-end}
+    .label{display:block;color:var(--rust);font-size:.89rem;font-weight:bold;margin-bottom:.5rem}
+    h1,h2,h3{font-family:Display,Text,sans-serif;font-weight:700;line-height:1.14;letter-spacing:-.045em}
+    h1{font-size:clamp(2.15rem,3.6vw,3.22rem)}
+    .intro p,.lead{color:var(--grey);margin-top:.65rem;max-width:48rem}
+    .intro a{font-weight:bold;color:var(--rust);margin-bottom:.15rem}
+    .groups,.columns{display:grid;gap:1rem}
+    .groups{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:1rem;padding:1.25rem;box-shadow:0 4px 12px #15234308,0 1px 3px #15234305}
+    h2{gap:.6rem;font-size:1.22rem;min-height:2.25rem}
+    h2 svg{width:1.4rem;height:1.4rem;flex:none;stroke:var(--rust);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    ul{padding:0;list-style:none;margin-top:.65rem}
+    li+li,.pair+.pair{border-top:1px solid var(--line)}
+    li a{display:block;text-decoration:none;padding:.8rem 0;font-weight:700}
+    li a:hover,dt a:hover{text-decoration:underline}
+    li a span{display:block;font-weight:400;font-size:.9rem;color:var(--grey);margin-top:.15rem;line-height:1.4}
+    li:last-child a{padding-bottom:.18rem}
+    #products{margin-top:2.6rem;scroll-margin-top:1.5rem}
+    #products h2{font-size:clamp(1.85rem,3vw,2.3rem)}
+    .columns{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:start;margin-top:1.3rem}
+    h3{font-size:1.32rem}
+    .count{margin-left:auto;flex:none;color:var(--rust);font-weight:bold;font-size:.93rem}
+    .lab{gap:1rem;margin-bottom:.9rem}
+    .pair{display:grid;grid-template-columns:minmax(8.75rem,30%) 1fr;gap:1rem;padding:.89rem 0}
+    .pair:last-child{padding-bottom:.2rem}
+    dt{font-weight:bold}
+    dd{color:var(--grey);font-size:.95rem}
+    aside{display:grid;gap:1rem}
+    aside .pair{grid-template-columns:1fr;gap:.22rem;padding:.62rem 0}
+    .setup{background:var(--warm);align-items:flex-start;gap:.7rem;border-radius:1rem;padding:1.25rem;border:1px solid #f1d5c4}
+    .setup h3{color:var(--rust);font-size:1.18rem;margin-bottom:.55rem}
+    .setup p{font-size:.94rem;overflow-wrap:anywhere}
+    code{font-size:.94em;font-weight:bold}
+    footer{margin-top:2.6rem;padding:1.25rem 0 2rem;border-top:1px solid var(--line);color:var(--grey);flex-wrap:wrap}
+    footer div{display:flex;flex-wrap:wrap;gap:1.3rem}
+    footer a{font-size:.94rem;font-weight:700;padding-block:.45rem}
+    @media(max-width:69rem){
+      .groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .columns{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+      .pair{grid-template-columns:1fr;gap:.22rem}
+    }
+    @media(max-width:47rem){
+      .bar,.intro{align-items:flex-start;flex-direction:column}
+      .bar{gap:.4rem;padding:.8rem 0}
+      nav{width:100%;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
+      .intro{padding:1.6rem 0 1.2rem;gap:.8rem}
+      .intro a{margin:0}
+      .columns{grid-template-columns:minmax(0,1fr)}
+      footer,footer div{gap:.85rem}
+      .panel{padding:1.05rem}
+      #products{margin-top:2rem}
+    }
+    @media(max-width:36rem){.groups{grid-template-columns:minmax(0,1fr)}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#resources">Skip to resources</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="./index.html"><img src="./icon.svg" width="36" height="36" alt="">BoloCircuit</a>
+      <nav aria-label="Lab navigation">
+        <a href="#products">Sarvam products</a>
+        <a href="./index.html" class="back">Back to workbench</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap" id="resources">
+    <div class="intro">
+      <div>
+        <span class="label">Developer guide</span>
+        <h1>Sarvam resources</h1>
+        <p>Set up the coach, explore a working example or check a language code.</p>
+      </div>
+      <a href="https://www.sarvam.ai/year-end-hackathon#resources" target="_blank" rel="noopener noreferrer">Year-End Hackathon resources</a>
+    </div>
+    <div class="groups">
+      <section class="panel">
+        <h2><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="5"/><path d="m11.5 11.5 9-9M16 7l3 3m-1-5 3 3"/></svg>Start here</h2>
+        <ul>
+          <li><a href="https://indus.sarvam.ai/key-management" target="_blank" rel="noopener noreferrer">Get your API key<span>Create a private key in Indus.</span></a></li>
+          <li><a href="https://docs.sarvam.ai/api/getting-started/quickstart" target="_blank" rel="noopener noreferrer">Quickstart<span>Make your first API request.</span></a></li>
+          <li><a href="https://docs.sarvam.ai/api/getting-started/sdks" target="_blank" rel="noopener noreferrer">SDKs<span>Find Python and JavaScript tools.</span></a></li>
+          <li><a href="https://docs.sarvam.ai/api/getting-started/models" target="_blank" rel="noopener noreferrer">Pick a model<span>Match a task to a model ID.</span></a></li>
+        </ul>
+      </section>
+      <section class="panel">
+        <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Docs by product</h2>
+        <ul>
+          <li><a href="https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/overview" target="_blank" rel="noopener noreferrer">Speech to text<span>Transcribe speech with Saaras.</span></a></li>
+          <li><a href="https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/overview" target="_blank" rel="noopener noreferrer">Text to speech<span>Choose a Bulbul voice.</span></a></li>
+          <li><a href="https://docs.sarvam.ai/api/token-factory" target="_blank" rel="noopener noreferrer">LLMs<span>Explore Sarvam 105B and Token Factory.</span></a></li>
+          <li><a href="https://docs.sarvam.ai/voice-agents/quickstart" target="_blank" rel="noopener noreferrer">Voice Agents<span>Build and test a voice agent.</span></a></li>
+          <li><a href="https://docs.sarvam.ai/doc-ai/getting-started/overview" target="_blank" rel="noopener noreferrer">Document AI<span>Extract data from scanned pages.</span></a></li>
+        </ul>
+      </section>
+      <section class="panel">
+        <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Examples to learn from</h2>
+        <ul>
+          <li><a href="https://github.com/sarvamai/sarvam-ai-cookbook" target="_blank" rel="noopener noreferrer">Sarvam cookbook<span>Browse runnable projects on GitHub.</span></a></li>
+          <li><a href="https://docs.sarvam.ai/api/cookbook/guides/whats-app-bot" target="_blank" rel="noopener noreferrer">WhatsApp bot<span>Respond to a voice note or a text.</span></a></li>
+          <li><a href="https://docs.sarvam.ai/api/cookbook/guides/podcast-generator" target="_blank" rel="noopener noreferrer">Podcast generator<span>Turn a PDF into a spoken episode.</span></a></li>
+          <li><a href="https://docs.sarvam.ai/api/cookbook/example-voice-agents/tutor-agent" target="_blank" rel="noopener noreferrer">Hindi tutor<span>Build a spoken lesson with Pipecat.</span></a></li>
+        </ul>
+      </section>
+      <section class="panel">
+        <h2><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12.5 12 14m0 3v.1"/></svg>When you are stuck</h2>
+        <ul>
+          <li><a href="https://docs.sarvam.ai/api/getting-started/errors-troubleshooting" target="_blank" rel="noopener noreferrer">Fix an error<span>Check the status code and next steps.</span></a></li>
+          <li><a href="https://docs.sarvam.ai/api/getting-started/rate-limits" target="_blank" rel="noopener noreferrer">Rate limits<span>Learn when to retry after HTTP 429.</span></a></li>
+          <li><a href="https://docs.sarvam.ai/api/getting-started/supported-languages" target="_blank" rel="noopener noreferrer">Language codes<span>Check the code for each API.</span></a></li>
+          <li><a href="https://discord.com/invite/5rAsykttcs" target="_blank" rel="noopener noreferrer">Ask on Discord<span>Visit Sarvam’s #community-corner.</span></a></li>
+        </ul>
+      </section>
+    </div>
+    <section id="products" aria-labelledby="product-heading">
+      <h2 id="product-heading">Build with Sarvam</h2>
+      <p class="lead">You can practise without a key. The circuit model calculates the meter readings and decides which repairs work. Speech and coaching require a server key and model access. The list below describes the code. Live API access has yet to be verified.</p>
+      <div class="columns">
+        <div class="panel">
+          <div class="lab"><h3>In the workbench</h3><span class="count">8 products</span></div>
+          <dl>
+            <div class="pair"><dt><a href="https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/overview" target="_blank" rel="noopener noreferrer">Saaras</a></dt><dd>Turns your spoken prediction into text you can check before choosing a probe.</dd></div>
+            <div class="pair"><dt><a href="https://docs.sarvam.ai/api/token-factory/chat-completions" target="_blank" rel="noopener noreferrer">Sarvam 105B</a></dt><dd>Finds the fault, test point and voltage you proposed. You decide what to measure.</dd></div>
+            <div class="pair"><dt><a href="https://docs.sarvam.ai/api/api-guides-tutorials/text-processing/overview" target="_blank" rel="noopener noreferrer">Mayura / Sarvam Translate</a></dt><dd>Translates a new coaching question into your chosen practice language.</dd></div>
+            <div class="pair"><dt><a href="https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/overview" target="_blank" rel="noopener noreferrer">Bulbul</a></dt><dd>Reads a question aloud when you press the speaker. Local practice uses an available device voice.</dd></div>
+            <div class="pair"><dt><a href="https://docs.sarvam.ai/api/api-guides-tutorials/dictate/overview" target="_blank" rel="noopener noreferrer">Dictate</a></dt><dd>Turns your spoken explanation into an editable lab note after the repair.</dd></div>
+            <div class="pair"><dt><a href="https://docs.sarvam.ai/api/token-factory/decisions-api" target="_blank" rel="noopener noreferrer">Sarvam Prism</a></dt><dd>Estimates whether your explanation cites a reading from this board. It cannot change your result.</dd></div>
+            <div class="pair"><dt><a href="https://docs.sarvam.ai/api/token-factory/models" target="_blank" rel="noopener noreferrer">Token Factory</a></dt><dd>Uses Gemma 4 to choose a viva question based on your explanation. Practise defending the repair out loud.</dd></div>
+            <div class="pair"><dt><a href="https://docs.sarvam.ai/doc-ai/getting-started/overview" target="_blank" rel="noopener noreferrer">Document AI</a></dt><dd>Optionally reads a JPEG or PNG worksheet and prepares a draft you can review and edit.</dd></div>
+          </dl>
+        </div>
+        <aside aria-label="Setup and further reading">
+          <div class="setup">
+            <div>
+              <h3>Enable the coach</h3>
+              <p>For local development, copy <code>.env.example</code> to <code>.env</code>, set <code>SARVAM_API_KEY</code> and restart the server. For a hosted lab, use a server secret. Keep the key out of Git and browser code. Live requests use API credits.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="lab"><h3>Optional instructor tools</h3><span class="count">3 products</span></div>
+            <p>These run separately with instructor access. Live sessions are unverified.</p>
+            <dl>
+              <div class="pair"><dt><a href="https://docs.sarvam.ai/creative/studio-overview" target="_blank" rel="noopener noreferrer">Content Studio</a></dt><dd>An optional command-line tool dubs a demo using a preset voice. Run it separately from the workbench.</dd></div>
+              <div class="pair"><dt><a href="https://docs.sarvam.ai/voice-agents/deploy/sdks/python" target="_blank" rel="noopener noreferrer">Voice Agents</a></dt><dd>With a committed tutor and permission to use the microphone, rehearse the newest repair in a spoken viva.</dd></div>
+              <div class="pair"><dt><a href="https://www.sarvam.ai/indus-cowork" target="_blank" rel="noopener noreferrer">Cowork</a></dt><dd>Send only aggregate practice counts and a follow-up request to an existing Cowork tutor through the <a href="https://docs.sarvam.ai/managed-agents/cli/commands" target="_blank" rel="noopener noreferrer">Sarvam CLI</a>.</dd></div>
+            </dl>
+          </div>
+        </aside>
+      </div>
+    </section>
+    <footer>
+      <div>
+        <a href="./index.html">Workbench</a>
+        <a href="#resources">Resources</a>
+      </div>
+      <div>
+        <a href="https://www.sarvam.ai/year-end-hackathon#update" target="_blank" rel="noopener noreferrer">Leaderboard update</a>
+        <a href="https://www.sarvam.ai/year-end-hackathon/faq" target="_blank" rel="noopener noreferrer">Hackathon FAQ</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

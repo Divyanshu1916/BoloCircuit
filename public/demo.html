@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BoloCircuit · 45-second walkthrough</title>
+<meta name="description" content="See how a wrong prediction and two meter readings help diagnose a dark LED. A narrated BoloCircuit walkthrough.">
+<link rel="icon" href="./icon.svg">
+<style>
+@font-face{font-family:Text;src:url('./fonts/text.woff')}@font-face{font-family:Display;src:url('./fonts/display.woff')}
+*{box-sizing:border-box}body{margin:0 auto;background:#f5f6f8;color:#1b2130;font:1rem/1.6 Text,system-ui,sans-serif;padding:24px 4vw 52px;max-width:1130px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:#263753;text-underline-offset:4px}header a:first-child{display:flex;align-items:center;gap:9px;font:700 1.5rem Display,system-ui;text-decoration:none;color:#161a20}h1{font:700 clamp(2rem,5vw,3.4rem)/1.08 Display,system-ui;margin:.5em 0 .4em;letter-spacing:-.04em}small{display:block;margin-top:34px;letter-spacing:.1em;text-transform:uppercase;font-weight:bold;color:#82411c}video{display:block;max-width:100%;aspect-ratio:16/9;background:#14191c;border-radius:16px;width:100%;margin:20px 0}section{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.cta{display:inline-block;text-align:center;padding:10px 19px;background:#ff733e;color:#191d21;text-decoration:none;font-weight:700;border-radius:10px}details{background:#fff;padding:16px 20px;border:1px solid #dce0e6;border-radius:16px;margin-top:24px}summary{cursor:pointer;font-weight:600}details p{max-width:74ch}time{color:#644027;font-weight:700;margin-right:8px}a:focus-visible,summary:focus-visible{outline:3px solid #9c330f;outline-offset:5px}
+</style>
+</head>
+<body>
+<header><a href="./index.html"><img src="./icon.svg" alt="" width="35" height="35">BoloCircuit</a><a href="./resources.html">Sarvam resources</a></header>
+<main>
+<small>Guided lab &nbsp; / &nbsp; 45 seconds</small>
+<h1>What made the LED go dark?</h1>
+<p>Watch two boards with the same symptom. The first guess is wrong, and the meter shows why.</p>
+<video controls playsinline preload="metadata" poster="./workbench.jpg" aria-label="BoloCircuit demonstration with English narration and on-screen text">
+<source src="./BoloCircuit-Demo-Voiceover.mp4" type="video/mp4">
+<track label="English narration" kind="captions" src="./narration.vtt" srclang="en">
+<a href="./BoloCircuit-Demo-Voiceover.mp4">Open the narrated video</a></video>
+<section><a class="cta" href="./index.html">Try the circuit</a><a href="./BoloCircuit-Demo-Voiceover.mp4" download>Download the MP4</a></section>
+<details><summary>Read the walkthrough</summary>
+<p><time>00:00</time>Choose Hindi. A loose jumper would leave B at zero volts. The meter reads 5 V, so the jumper is conducting.</p>
+<p><time>00:15</time>C also reads 5 V. There is no voltage drop across the resistor. Reconnecting the jumper changes nothing. Flip the LED and C drops to 2 V.</p>
+<p><time>00:29</time>Save the readings and explain the repair. On the next board B is at 3.6 V and C is at zero. Replacing the open resistor makes the LED light up.</p>
+</details>
+<p>This recording shows local practice with a narrated walkthrough. The speech and coaching APIs require a configured server.</p>
+</main>
+</body></html>

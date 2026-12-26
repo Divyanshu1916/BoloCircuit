@@ -1,0 +1,17 @@
+{
+  "name": "bolocircuit",
+  "description": "A multilingual fault-finding lab for a single LED circuit. Sarvam speech, reasoning and feedback with a deterministic simulator.",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "smoke:live": "node tools/live-check.mjs",
+    "dub:demo": "node tools/dub-demo.mjs",
+    "build:worker": "node scripts/build-worker.mjs"
+  }
+}

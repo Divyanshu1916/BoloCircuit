@@ -1,0 +1,43 @@
+WEBVTT
+
+00:00:00.220 --> 00:00:02.970
+Let's find the fault in BoloCircuit.
+
+00:00:03.200 --> 00:00:07.650
+I'll choose Hindi. I think the jumper is loose.
+
+00:00:08.070 --> 00:00:11.720
+If I'm right, point B should read zero volts.
+
+00:00:12.040 --> 00:00:15.230
+Five volts? So the jumper is fine.
+
+00:00:15.620 --> 00:00:17.690
+Now let's check point C.
+
+00:00:18.030 --> 00:00:21.180
+Five again. There's no voltage drop
+across the resistor.
+
+00:00:21.430 --> 00:00:24.130
+Reconnecting the jumper doesn't help.
+
+00:00:24.430 --> 00:00:26.150
+Let's flip the LED.
+
+00:00:26.450 --> 00:00:29.280
+It lights up! C drops to two volts.
+
+00:00:29.550 --> 00:00:33.950
+I'll save my readings and explain
+why the fix worked.
+
+00:00:34.300 --> 00:00:36.290
+Now, a new board without hints.
+
+00:00:36.480 --> 00:00:40.140
+B reads three point six volts,
+but C reads zero.
+
+00:00:40.340 --> 00:00:44.320
+I replace the resistor, and the light comes back on.
