@@ -4,13 +4,7 @@
 
 Sarvam Year-End Hackathon 2026 · Learn a New Skill · Divyanshu Kumar, DIT University
 
-## Try the project
-
-[Open the public practice lab](https://bolocircuit-dit.workspace-027574.chatgpt.site) · [Watch the narrated demo](public/BoloCircuit-Demo-Voiceover.mp4) · [Sarvam resources](public/resources.html)
-
-The public preview currently runs the circuit simulator in local practice mode. The AI integrations require a server configured with a Sarvam API key. The code paths have offline tests with mocked provider responses. Live access, model availability, and speech quality have not yet been verified with a Sarvam key.
-
-## Run locally
+## Try it in a minute
 
 Use Node.js 24, or 22.13 and above. No npm dependencies, database or build step are required.
 
@@ -53,12 +47,6 @@ One board supports 4 causes × 4 source settings × 4 resistance values. These a
 | Mayura | Translates the new coaching question to the requested Indian language. Static prompts stay available if translation fails. |
 | Bulbul v3 | Reads a prompt or a follow-up aloud when the learner requests it. |
 | Sarvam Prism | Independently estimates whether a final explanation cites measured evidence. The score can be absent and never determines a grade or a repair. |
-| Dictate | Turns a spoken explanation into an editable note and retains the raw transcript for comparison. |
-| Token Factory | Uses Gemma 4 to choose a follow-up viva question, with the answer calculated by the circuit model. |
-| Document AI | Optionally extracts a worksheet image into a draft for the learner to review. |
-| Content Studio | An optional instructor command submits the bundled demo for Hindi dubbing with a preset voice. This incurs usage and needs separate execution. |
-| Voice Agents | An optional instructor script connects to a configured voice tutor and shares selected simulated readings. |
-| Cowork | An optional instructor script can send aggregate practice counts to an existing accessible Cowork agent. |
 
 The model sees rated board values and only measurements already taken. The hidden fault stays out of the coaching payload. Structured answers have a fixed vocabulary, and the learner confirms proposed actions. Voltage, current and fault elimination come from deterministic code. A missing API response cannot change the circuit.
 
@@ -74,7 +62,7 @@ English plus Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marath
 
 ## Verification and limits
 
-`npm test` runs offline simulation, localisation and HTTP tests with a mocked provider. The mock is installed only in tests. The browser never fabricates transcripts or AI answers. [Live checks](docs/VALIDATION.md) are separate. The development run did not use a live Sarvam key. Voice Agents and Cowork additionally require separately configured accounts and agents. The Content Studio dub has not been generated. See [instructor tools](docs/INSTRUCTOR.md), [worksheet import](docs/WORKSHEET.md) and [dubbing](docs/DUBBING.md).
+`npm test` runs offline simulation, localisation and HTTP tests with a mocked provider. The mock is installed only in tests. The browser never fabricates transcripts or AI answers. [Live checks](docs/VALIDATION.md) are separate. The original development run did not use a live Sarvam key.
 
 This educational DC model assumes ideal wiring, one failure, weak pull-downs and a fixed 2 V LED drop. Real parts and unconnected nodes can behave differently. This software is not a hardware repair procedure. Read [model and truth table](docs/PHYSICS.md) and [API details](docs/APIS.md).
 
@@ -83,7 +71,7 @@ This educational DC model assumes ideal wiring, one failure, weak pull-downs and
 - `public/engine.js` holds the deterministic model. `public/board.js` draws the board, probe and meter with SVG.
 - `public/app.js` handles the experiment, language switch, lab book and coaching controls. `public/speech.js` handles audio conversion, playback and network requests.
 - `public/languages.js` contains 22 strings for each of 11 locales. `public/fonts` contains the bundled font subsets and SIL Open Font Licenses.
-- `server.mjs` serves public assets and a same-origin API. `api.mjs` validates and limits requests, while `sarvam.mjs` and `worksheet.mjs` call the provider.
+- `server.mjs` serves only public assets and a small same-origin API. `sarvam.mjs` is the only provider adapter.
 - `tests/` and `tools/live-check.mjs` cover local correctness and optional provider checks respectively.
 
 Developed with AI assistance for research, implementation and testing. All measurements shown are simulated. No student outcomes are claimed.
