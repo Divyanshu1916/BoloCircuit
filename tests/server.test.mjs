@@ -65,7 +65,7 @@ test('no key reports local mode and never fabricates a service response', async 
   const status = await get('/api/status');
   assert.equal(status.headers.get('cache-control'), 'no-store');
   assert.deepEqual(await status.json(), {
-    live: false, products: ['Saaras', 'Sarvam 105B', 'Sarvam Prism', 'Mayura', 'Bulbul', 'Dictate', 'Token Factory', 'Document AI'],
+    live: false, products: ['Saaras', 'Sarvam 105B', 'Sarvam Prism', 'Mayura', 'Bulbul'],
   });
   assert.equal((await send('coach', predict)).status, 503);
   assert.equal(calls.length, 0);
