@@ -11,8 +11,3 @@ test-results/
 *.webm
 *.mp4
 *.zip
-
-!public/BoloCircuit-Demo-Voiceover.mp4
-dist/
-exports/
-worker/index.js
