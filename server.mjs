@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { extname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { createLabApi, HttpError, labError } from './api.mjs';
+import { createSarvam, languages, products, ProviderError } from './sarvam.mjs';
 
 const publicDir = fileURLToPath(new URL('./public/', import.meta.url));
 const mime = new Map(Object.entries({
@@ -12,8 +12,18 @@ const mime = new Map(Object.entries({
   '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.avif': 'image/avif',
   '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf',
-  '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg',
+  '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg',
 }));
+const routes = new Map(['transcribe', 'speak', 'translate', 'coach'].map(name => ['/api/' + name, name]));
+const maxWav = 44 + 25 * 16000 * 2;
+
+class HttpError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
 function json(res, status, value) {
   res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
   res.end(JSON.stringify(value));
@@ -35,8 +45,128 @@ async function serveStatic(req, res, path) {
   res.end(req.method === 'HEAD' ? undefined : data);
 }
 
-export function createBoloCircuitServer(options = {}) {
-  const serve = createLabApi(options);
+function checkOrigin(headers) {
+  if (headers['sec-fetch-site'] === 'cross-site') throw new HttpError(403, 'Cross-site request refused.');
+  if (!headers.origin) return;
+  let origin;
+  try {
+    origin = new URL(headers.origin);
+  } catch {
+    throw new HttpError(403, 'Invalid origin.');
+  }
+  if (!['http:', 'https:'].includes(origin.protocol) || origin.host !== headers.host?.toLowerCase()) {
+    throw new HttpError(403, 'Use this site’s own API.');
+  }
+}
+
+async function readBody(req, type, limit) {
+  const media = req.headers['content-type']?.split(';')[0].trim().toLowerCase();
+  if (media !== type || req.headers['content-encoding']) throw new HttpError(415, 'Expected uncompressed ' + type + '.');
+  const tooBig = new HttpError(413, 'Request too large.');
+  if (Number(req.headers['content-length']) > limit) throw tooBig;
+  const chunks = [];
+  let bytes = 0;
+  for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+    bytes += chunk.length;
+    if (bytes > limit) throw tooBig;
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks, bytes);
+}
+
+// The recorder writes the canonical 44-byte little-endian PCM header.
+function checkWave(wav) {
+  if (wav.length <= 44 || wav.length % 2 ||
+      wav.toString('latin1', 0, 4) !== 'RIFF' || wav.readUInt32LE(4) !== wav.length - 8 ||
+      wav.toString('latin1', 8, 16) !== 'WAVEfmt ' || wav.readUInt32LE(16) !== 16 ||
+      wav.readUInt16LE(20) !== 1 || wav.readUInt16LE(22) !== 1 || wav.readUInt32LE(24) !== 16000 ||
+      wav.readUInt32LE(28) !== 32000 || wav.readUInt16LE(32) !== 2 || wav.readUInt16LE(34) !== 16 ||
+      wav.toString('latin1', 36, 40) !== 'data' || wav.readUInt32LE(40) !== wav.length - 44) {
+    throw new HttpError(400, 'Use a mono 16 kHz 16-bit PCM WAV recording of up to 25 seconds.');
+  }
+  return wav;
+}
+
+const fields = (obj, allowed) => obj && typeof obj === 'object' && !Array.isArray(obj) &&
+  Object.keys(obj).every(key => allowed.includes(key));
+const inRange = (v, min, max) => Number.isFinite(v) && min <= v && v <= max;
+const validText = (value, limit) => typeof value === 'string' && value.isWellFormed() &&
+  value.trim().length > 0 && value.length <= limit && !/[\x00-\x08\x0B\x0C\x0E-\x1F]/.test(value);
+
+async function parseInput(req, route) {
+  if (route === 'transcribe') return checkWave(await readBody(req, 'audio/wav', maxWav));
+  const raw = await readBody(req, 'application/json', 12_288);
+  let input;
+  try {
+    input = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw));
+  } catch {
+    throw new HttpError(400, 'Malformed JSON.');
+  }
+  const coach = route === 'coach';
+  if (!fields(input, coach ? ['text', 'lang', 'stage', 'context'] : ['text', 'lang']) ||
+      !validText(input.text, 600) || !languages.includes(input.lang)) {
+    throw new HttpError(400, 'Provide 1–600 characters and a supported language.');
+  }
+  input.text = input.text.trim();
+  if (!coach) return input;
+  const { stage, context: c } = input;
+  if (!['predict', 'explain'].includes(stage) ||
+      !fields(c, ['supply', 'resistance', 'readings', 'repair', 'current']) ||
+      !inRange(c.supply, 0, 24) || !inRange(c.resistance, 1, 1_000_000) ||
+      !fields(c.readings, ['A', 'B', 'C']) || !Object.values(c.readings).every(v => inRange(v, 0, c.supply)) ||
+      (c.repair != null && (stage !== 'explain' || !validText(c.repair, 100))) ||
+      (c.current != null && (stage !== 'explain' || !inRange(c.current, 0, 24_000)))) {
+    throw new HttpError(400, 'Invalid stage, circuit values or measurements.');
+  }
+  return input;
+}
+
+// Process-local guardrails for a single-instance demo. Never trust client IP headers.
+function limits(perMinute, daily, now) {
+  let minute = 0, day = 0, used = 0;
+  const peers = new Map();
+  const checkDay = () => {
+    const time = now();
+    if (time >= day) {
+      day = time + 86_400_000;
+      used = 0;
+    }
+  };
+  return {
+    available() {
+      checkDay();
+      return used < daily;
+    },
+    checkPeer(address) {
+      const time = now();
+      if (time >= minute) {
+        minute = time + 60_000;
+        peers.clear();
+      }
+      const count = peers.get(address) || 0;
+      if (count >= perMinute || (!count && peers.size >= 4096)) {
+        throw new HttpError(429, 'Request limit reached. Try again in a minute.');
+      }
+      peers.set(address, count + 1);
+    },
+    reserve(wantsPrism) {
+      checkDay();
+      if (used >= daily) throw new HttpError(429, 'Daily demo limit reached. Continue locally.');
+      used++;
+      if (!wantsPrism || used >= daily) return false;
+      used++;
+      return true;
+    },
+  };
+}
+
+export function createBoloCircuitServer({
+  apiKey = '', fetchImpl = globalThis.fetch, perMinute = 24, daily = 300, now = Date.now,
+} = {}) {
+  const key = apiKey.trim();
+  const provider = createSarvam(key, fetchImpl);
+  const budget = limits(perMinute, daily, now);
+  let active = 0;
   return createServer({ requestTimeout: 30_000, headersTimeout: 10_000 }, async (req, res) => {
     res.setHeader('x-content-type-options', 'nosniff');
     res.setHeader('referrer-policy', 'no-referrer');
@@ -48,22 +178,38 @@ export function createBoloCircuitServer(options = {}) {
       } catch {
         throw new HttpError(400, 'Invalid path.');
       }
+      if (path === '/api/status' && req.method === 'GET') {
+        return json(res, 200, { live: Boolean(key) && budget.available(), products });
+      }
       if (!path.startsWith('/api/')) {
         if (!['GET', 'HEAD'].includes(req.method)) throw new HttpError(405, 'Use GET or HEAD.');
         return await serveStatic(req, res, path);
       }
+      const route = routes.get(path);
+      if (!route) throw new HttpError(path === '/api/status' ? 405 : 404, 'Unknown API request.');
+      if (req.method !== 'POST') throw new HttpError(405, 'Use POST.');
+      checkOrigin(req.headers);
+      if (!key) throw new HttpError(503, 'Sarvam is not configured. Continue locally.');
+      budget.checkPeer(req.socket.remoteAddress);
+      if (active >= 6) throw new HttpError(429, 'The demo is busy. Try again shortly.');
+      active++;
       const controller = new AbortController();
       res.once('close', () => controller.abort());
-      const result = await serve(path, {
-        method: req.method, headers: req.headers, peer: req.socket.remoteAddress,
-        body: req.iterator({destroyOnReturn:false}),
-      }, controller.signal);
-      if (!res.destroyed) json(res, 200, result);
+      try {
+        const input = await parseInput(req, route);
+        if (controller.signal.aborted) return;
+        if (route === 'translate' && input.lang === 'en-IN') return json(res, 200, { text: input.text });
+        const checkEvidence = budget.reserve(route === 'coach' && input.stage === 'explain');
+        const result = await provider[route](input, controller.signal, checkEvidence);
+        return json(res, 200, result);
+      } finally {
+        active--;
+      }
     } catch (err) {
       req.resume();
       if (res.destroyed || res.headersSent) return;
-      const {status, error} = labError(err);
-      json(res, status, {error});
+      if (err instanceof HttpError || err instanceof ProviderError) return json(res, err.status, { error: err.message });
+      json(res, 500, { error: 'The request could not be completed.' });
     }
   });
 }
