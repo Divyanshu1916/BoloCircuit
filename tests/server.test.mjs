@@ -312,3 +312,21 @@ test('Dictate cleans a recorded lab note and returns editable raw words on degra
   assert.equal((await send('dictate', Buffer.from('WAVE'))).status, 400);
   assert.equal(calls.length, 2);
 });
+
+test('spoken viva uses only the configured agent and enforces its own session allowance', async t => {
+  const voiceAgent = { key: 'viva-secret', org: 'org-1', workspace: 'work-2', agent: 'app-3', daily: 1 };
+  const signed = { url: 'wss://apps.sarvam.ai/viva?session=short-lived', reference_id: 'test-ref' };
+  const { get, calls } = await rig(t, () => signed, { voiceAgent });
+  const status = await (await get('/api/status')).json();
+  assert.equal(status.voiceViva, true);
+  assert.ok(!JSON.stringify(status).includes(voiceAgent.key));
+  const route = '/api/sarvam/orgs/viva/workspaces/viva/apps/viva/url';
+  assert.equal((await get(route)).status, 403);
+  const origin = (await get('/api/status')).url.split('/api/')[0];
+  const start = suffix => fetch(origin + route + suffix, { headers: { 'x-api-key': 'bolocircuit' } });
+  assert.deepEqual(await (await start('?version=99')).json(), signed);
+  assert.equal((await start('')).status, 429);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'https://apps.sarvam.ai/api/app-runtime/orgs/org-1/workspaces/work-2/apps/app-3/url?interaction_type=call&version=3');
+  assert.equal(calls[0].request.headers['X-API-Key'], voiceAgent.key);
+});

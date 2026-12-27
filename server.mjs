@@ -5,6 +5,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createSarvam, languages, products, ProviderError } from './sarvam.mjs';
 import { readWorksheet, worksheetFormat, WORKSHEET_CALLS } from './worksheet.mjs';
 
+import { createVoiceAgent, voiceSessionPath } from './voice-agent.mjs';
+
 const publicDir = fileURLToPath(new URL('./public/', import.meta.url));
 const mime = new Map(Object.entries({
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -174,9 +176,10 @@ function limits(perMinute, daily, now) {
 }
 
 export function createBoloCircuitServer({
-  apiKey = '', fetchImpl = globalThis.fetch, perMinute = 24, daily = 300, now = Date.now,
+  apiKey = '', fetchImpl = globalThis.fetch, perMinute = 24, daily = 300, now = Date.now, voiceAgent,
 } = {}) {
   const key = apiKey.trim();
+  const createVoiceSession = createVoiceAgent(voiceAgent, fetchImpl, now);
   const provider = createSarvam(key, fetchImpl);
   const budget = limits(perMinute, daily, now);
   let active = 0;
@@ -192,7 +195,17 @@ export function createBoloCircuitServer({
         throw new HttpError(400, 'Invalid path.');
       }
       if (path === '/api/status' && req.method === 'GET') {
-        return json(res, 200, { live: Boolean(key) && budget.available(), products: [...products, 'Document AI'] });
+        return json(res, 200, { live: Boolean(key) && budget.available(), products: [...products, 'Document AI'],
+          ...(createVoiceSession ? { voiceViva: true } : {}) });
+      }
+      if (path === voiceSessionPath && createVoiceSession) {
+        if (req.method !== 'GET') throw new HttpError(405, 'Use GET.');
+        checkOrigin(req.headers);
+        if (req.headers['x-api-key'] !== 'bolocircuit') throw new HttpError(403, 'Start the viva from the lab.');
+        budget.checkPeer(req.socket.remoteAddress);
+        const controller = new AbortController();
+        res.once('close', () => controller.abort());
+        return json(res, 200, await createVoiceSession(controller.signal));
       }
       if (!path.startsWith('/api/')) {
         if (!['GET', 'HEAD'].includes(req.method)) throw new HttpError(405, 'Use GET or HEAD.');
@@ -246,6 +259,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const port = envInt('PORT', 3000, 1, 65535);
   const server = createBoloCircuitServer({
     apiKey: process.env.SARVAM_API_KEY,
+    voiceAgent: {
+      key: process.env.SARVAM_VOICE_AGENT_KEY,
+      org: process.env.SARVAM_VOICE_ORG_ID,
+      workspace: process.env.SARVAM_VOICE_WORKSPACE_ID,
+      agent: process.env.SARVAM_VOICE_AGENT_ID,
+    },
     perMinute: envInt('API_PER_MINUTE', 24, 1, 10000),
     daily: envInt('SARVAM_DAILY_LIMIT', 300, 0, 100000),
   });

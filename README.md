@@ -106,3 +106,9 @@ Render sends each recording to Sarvam once using its server-side key. The record
 Open the text or voice dialog and expand **Read a worksheet with Document AI**. Use a JPEG or PNG up to 1 MiB. Select **Read selected image**, review the extracted text, then choose **Add draft to note** to edit it. Upload only your own cropped exercise with personal details removed. You can type the readings manually if the import fails.
 
 Each explicit upload submits one Document AI Parse job to the server-side API. On pay as you go, Parse costs ₹0.50 per page. A public Render API test extracted all five lines from a sample PNG, including the 5 V reading and 9.09 mA result. A public browser test also showed the extracted worksheet in the review draft, including the 5 V reading. [Document AI pricing](https://docs.sarvam.ai/doc-ai/resources/pricing)
+
+### Optional spoken viva with Sarvam Voice Agents
+
+BoloCircuit Viva v3 asked both questions in Sarvam’s Voice Agents test panel. The public integration is pending configuration and a browser test. For the guided reversed-LED repair, the **Start spoken viva** button appears when all four Voice Agents settings in `.env.example` are set as Render environment variables. The public app uses Sarvam’s Web SDK through a single server-side session route pinned to v3; the Voice Agents workspace API key remains on Render. The learner can return to typing at any time.
+
+The demo server allows two session starts per UTC day per running instance. Sarvam bills pay-as-you-go calls in one-minute increments at ₹3.50 per minute. [Voice Agents pricing](https://docs.sarvam.ai/voice-agents/pricing)

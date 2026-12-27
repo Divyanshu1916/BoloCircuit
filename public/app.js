@@ -36,6 +36,7 @@
   const safe=value=>String(value??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
   const names=['A','B','C'],fixKeys={supply:'fixSupply',link:'fixLink',resistor:'fixResistor',led:'fixLed'};
   const english=LANGS['en-IN'];
+  let voiceViva=false, endViva;
   let lang='en-IN', L=english, live=false, modalEpoch=0, noticeTimer, s, records=[];
   try{
     const saved=JSON.parse(localStorage.getItem('bolocircuit-v1')||'[]');
@@ -152,6 +153,7 @@
          <textarea id="explain" rows="3" maxlength="600" placeholder="Use a reading from your tests…" aria-label="Your explanation">${safe(s.explanation)}</textarea>`+
          (live?action('talk',icon('wave')+' Speak or get feedback','soft'):'')+coachReply()+
          (live?action('secondExplanation','Get a second explanation · Gemma 4','soft'):'')+
+         (voiceViva&&s.board.fault==='led'&&!s.blind?action('voiceViva','Start spoken viva','soft'):'')+
          action('viva',live?'Practise a viva with Gemma 4':'Try a practice viva','link')+
          `<div class="push">${action('save',icon('save',18)+' Save to lab book','primary',!s.explanation.trim())}${action('summary','Finish without a note','plain')}</div>`;
     }else{
@@ -199,13 +201,13 @@
     advance('complete');
   }
   function show(title,body){
-    Voice.silence();modalEpoch++;
+    endViva?.();Voice.silence();modalEpoch++;
     $('#inside').innerHTML=`<div class="hrow"><h2 id="modalTitle">${title}</h2><button data-act="close" class="circle" aria-label="Close">${icon('cross')}</button></div>${body}`;
     if(!modal.open)modal.showModal();
     modal.scrollTop=0;
   }
   function shut(){
-    modalEpoch++;Voice.cancel();Voice.silence();modal.close();
+    endViva?.();modalEpoch++;Voice.cancel();Voice.silence();modal.close();
   }
   modal.addEventListener('cancel',e=>{e.preventDefault();shut();});
   modal.addEventListener('click',e=>{if(e.target===modal)shut();});
@@ -377,6 +379,55 @@
       if(id===modalEpoch)show('Second explanation unavailable','<p>Your typed lab note is still here.</p>'+action('close','Back to my note'));
     }
   }
+  function voiceVivaDialog(){
+    show('Spoken viva',`<p>The examiner asks two questions in English. Starting sends your microphone audio to Sarvam Voice Agents. You can stop the call at any time.</p>
+      <p id="vivaStatus" role="status"></p>
+      ${action('startVoiceViva','Start call','primary')}
+      ${action('close','Back to my note','plain')}`);
+  }
+  async function startVoiceViva(button){
+    const id=modalEpoch, status=$('#vivaStatus');
+    let agent, timer;
+    const stop=()=>{
+      clearTimeout(timer);
+      endViva=undefined;
+      return agent?.stop().catch(()=>{});
+    };
+    endViva=stop;
+    button.disabled=true;
+    status.textContent='Connecting to the examiner…';
+    try {
+      const { BrowserAudioInterface, ConversationAgent, InteractionType } = await import(
+        'https://cdn.jsdelivr.net/npm/@sarvam/voice-agents-sdk@0.0.42/dist/browser.js/+esm'
+      );
+      if(id!==modalEpoch||endViva!==stop)return;
+      agent=new ConversationAgent({
+        apiKey:'bolocircuit',baseUrl:location.origin+'/api/sarvam/',
+        config:{
+          org_id:'viva', workspace_id:'viva', app_id:'viva', interaction_type:InteractionType.CALL,
+          user_identifier:crypto.randomUUID(), user_identifier_type:'custom',
+          input_sample_rate:16000, output_sample_rate:16000,
+        },
+        audioInterface:new BrowserAudioInterface(),
+        transcriptCallback:message=>{
+          if(id===modalEpoch&&(message.role==='bot'||message.role==='assistant')&&message.content){
+            track('Voice Agents');status.textContent=message.content;
+          }
+        },
+        endCallback:()=>{
+          if(endViva===stop){clearTimeout(timer);endViva=undefined;}
+          if(id===modalEpoch)status.textContent='Viva ended. Return to your note.';
+        },
+      });
+      await agent.start();
+      if(id!==modalEpoch||endViva!==stop){await agent.stop();return;}
+      status.textContent='Listen for the examiner. Close this dialog to end the call.';
+      timer=setTimeout(stop,55_000);
+    }catch{
+      if(endViva===stop)await stop();
+      if(id===modalEpoch)status.textContent='The spoken viva could not start. You can still type your note.';
+    }
+  }
   async function viva(){
     if(!s.fixed||s.phase!=='justify')return;
     if(!live)return showCard(practiceCard(),'Local practice · Ohm’s law');
@@ -473,6 +524,8 @@
       case 'readSheet':readSheet();break;
       case 'appendSheet':appendSheet();break;
       case 'secondExplanation':secondExplanation();break;
+      case 'voiceViva':voiceVivaDialog();break;
+      case 'startVoiceViva':startVoiceViva(b);break;
       case 'viva':viva();break;
       case 'loadViva':loadViva();break;
       case 'localViva':showCard(practiceCard(),'Local practice · Ohm’s law');break;
@@ -494,7 +547,9 @@
   // The single-file edition intentionally has no remote traffic.
   if(location.protocol!=='file:'&&!window.LOCAL_EDITION){
     fetch('/api/status',{signal:AbortSignal.timeout(4000)}).then(r=>r.ok?r.json():null).then(data=>{
-      if(data?.live===true){live=true;updates();if(!modal.open&&s.phase==='idea')displayCoach();}
+      voiceViva=data?.voiceViva===true;
+      if(data?.live===true)live=true;
+      if(live||voiceViva){updates();if(!modal.open&&['idea','justify'].includes(s.phase))displayCoach();}
     }).catch(()=>{});
   }
 })();
