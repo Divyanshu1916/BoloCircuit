@@ -2,7 +2,7 @@
 
 BoloCircuit includes a [15-second English recap](../public/BoloCircuit-Field-Guide-Recap.mp4) that shows the 5 V reading at C with the LED off, the unsuccessful jumper repair, and the LED lighting after it is flipped. Use the one-time Content Studio Dubbing job to prepare a Hindi edition for learners. Playback of a reviewed dub does not start a new job.
 
-The native Content Studio workflow completed one English-to-Hindi job for **Bolo Circuit Field Guide Recap** with one speaker and the Ishita preset. The downloaded MP4 contains H.264 video and AAC audio, runs for 15 seconds and decodes successfully. The free Studio export carries the vendor watermark and stays in the project owner's [Dubbing dashboard](https://indus.sarvam.ai/creator-studio/dubbing). The public demo plays the English source. The CLI below has mocked API test coverage.
+The native Content Studio workflow completed one English-to-Hindi job for **Bolo Circuit Field Guide Recap** with one speaker and the Ishita preset. The downloaded MP4 contains H.264 video and AAC audio, runs for 15 seconds and decodes successfully. The free Studio export carries the vendor watermark and is published alongside the English source in the [public field-guide recap](https://bolocircuit-sarvam-lab.onrender.com/demo.html#field-guide-recap). The CLI below has mocked API test coverage.
 
 ## Generate and review a Hindi edition
 
