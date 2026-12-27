@@ -215,6 +215,7 @@
     <h3>Trace the path</h3><ol><li><b>A</b> measures the supply terminal. The printed voltage is its rating.</li><li><b>B</b> follows the jumper J1. The jumper should connect A and B.</li><li><b>C</b> follows resistor R1. A working red LED D1 holds C at 2 V in this model.</li></ol>
     <h3>How to play</h3><p>Pick a possible cause. Select a test point and predict its voltage. Measure it, then repeat until only one fault fits. Test a repair, explain the result and retry with different values.</p>
     <p>In a blind challenge you get no candidate list or coach hints. The meter still compares your prediction with each result.</p>
+    <p><a href="./demo.html#field-guide-recap" target="_blank" rel="noopener">Watch the 15-second field guide recap</a></p>
     <h3>What’s simplified?</h3><p>One ideal voltage source, one fault, weak pull-downs on disconnected points and a fixed 2 V LED drop. Ground is the reference for every reading. The LED current in milliamps is 1,000 × (supply voltage − 2) ÷ resistance when healthy.</p>
     <p class="sub">This is a simulation. Real disconnected nodes can float. Reversed LEDs can be damaged. Keep experiments inside this lab.</p>${action('close','Back to workbench')}`);
   function book(){

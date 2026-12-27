@@ -7,9 +7,9 @@ const path = jobs + '/dub_1';
 const token = 'test-key-not-for-network';
 const upload = 'https://sampledata.blob.core.windows.net/in/demo?sig=private-upload';
 const media = 'https://api.sarvam.ai/dubbing/exports/dub_1/hi-IN/video?sig=private-mp4';
-const captions = 'https://api.sarvam.ai/dubbing/exports/dub_1/hi-IN/srt?sig=private-srt';
+const captions = 'https://api.sarvam.ai/dubbing/exports/dub_1/hi-IN/vtt?sig=private-vtt';
 const mp4 = Buffer.from('0000ftypisom');
-const srt = Buffer.from('1\n00:00:00,000 --> 00:00:02,000\nएलईडी बंद है।\n');
+const vtt = Buffer.from('WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nएलईडी बंद है।\n');
 const file = (type, url) => ({
   target_language: 'hi-IN', export_type: type, status: 'completed', is_stale: false, download_url: url,
 });
@@ -26,12 +26,12 @@ function fixture(overrides = {}) {
     [path + '/live-status']: () => ok({ status: live++ ? 'completed' : 'in_progress' }),
     [path + '/export-status']: () => ok({ exports: [
       { ...file('video', 'skip'), target_language: 'ta-IN' },
-      { ...file('srt', 'stale'), is_stale: true },
+      { ...file('vtt', 'stale'), is_stale: true },
       file('video', media),
-      exports++ ? file('srt', captions) : { ...file('srt', captions), status: 'in_progress' },
+      exports++ ? file('vtt', captions) : { ...file('vtt', captions), status: 'in_progress' },
     ] }),
     [media]: () => new Response(mp4),
-    [captions]: () => new Response(srt),
+    [captions]: () => new Response(vtt),
     ...overrides,
   };
   const run = options => dubDemo({
@@ -52,20 +52,20 @@ test('dubbing requires both explicit confirmation and a local key', async () => 
   assert.equal(calls.length, 0);
 });
 
-test('one Hindi preset-voice job uploads only the public demo and waits for both fresh exports', async () => {
+test('one Hindi preset-voice job uploads only the bounded field-guide clip and waits for both fresh exports', async () => {
   const { run, calls, waits } = fixture();
-  assert.deepEqual(await run(), { mp4, srt });
+  assert.deepEqual(await run(), { mp4, vtt });
   assert.deepEqual(waits, [5000, 5000]);
   assert.deepEqual(calls.map(x => x.url), [
     jobs, upload, path + '/start', path + '/live-status', path + '/live-status',
     path + '/export-status', path + '/export-status', media, captions,
   ]);
   assert.deepEqual(JSON.parse(calls[0].body), {
-    job_name: 'BoloCircuit Hindi walkthrough', src_lang: 'en-IN', target_langs: ['hi-IN'],
-    export_options: ['video', 'srt'], editor_flow: false, voice_cloning: false, num_speakers: 1, voice_id: 'ishita',
+    job_name: 'BoloCircuit Hindi field-guide recap', src_lang: 'en-IN', target_langs: ['hi-IN'],
+    export_options: ['video', 'vtt'], editor_flow: false, voice_cloning: false, num_speakers: 1, voice_id: 'ishita',
   });
   assert.deepEqual(calls.slice(0, 3).map(x => x.method), ['POST', 'PUT', 'POST']);
-  assert.equal(calls[1].body.length, 2958319);
+  assert.equal(calls[1].body.length, 394331);
   assert.equal(calls[1].headers['x-ms-blob-type'], 'BlockBlob');
   assert.equal(calls[1].headers['content-type'], 'video/mp4');
   for (const { url, headers, redirect, signal } of calls) {
@@ -95,7 +95,7 @@ test('no upload without a preset confirmation, valid job ID and allowed signed H
 
 test('stops on bad links, malformed downloads, failed jobs and transport errors without leaking secrets', async () => {
   for (const override of [
-    { [path + '/export-status']: () => ok({ exports: [file('video', media), file('srt', 'https://wrong.test/?sig=private')] }) },
+    { [path + '/export-status']: () => ok({ exports: [file('video', media), file('vtt', 'https://wrong.test/?sig=private')] }) },
     { [media]: () => new Response('not an mp4') },
     { [captions]: () => new Response('not subtitles') },
     { [path + '/live-status']: () => ok({ status: 'failed', error_message: token }) },

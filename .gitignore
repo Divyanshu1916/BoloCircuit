@@ -11,3 +11,9 @@ test-results/
 *.webm
 *.mp4
 *.zip
+
+exports/
+!public/BoloCircuit-Demo-Voiceover.mp4
+!public/BoloCircuit-Demo-Narrated.mp4
+!public/BoloCircuit-Field-Guide-Recap.mp4
+!public/BoloCircuit-Field-Guide-hi.mp4

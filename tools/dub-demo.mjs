@@ -5,8 +5,8 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const source = new URL('../public/BoloCircuit-Demo-Voiceover.mp4', import.meta.url);
-const demoHash = 'a3e219def7932b5413f1a6490576f35df095d79ea4eee5c6e82aa6b753f881a0';
+const source = new URL('../public/BoloCircuit-Field-Guide-Recap.mp4', import.meta.url);
+const recapHash = 'dadc0ea806f8e1faa2cad3a57baf6cde1fb964c612f5ec29022828dab3ffb7e2';
 const jobs = 'https://api.sarvam.ai/dubbing/jobs';
 const MiB = 1024 * 1024;
 class DubError extends Error {}
@@ -36,16 +36,16 @@ async function bytes(response, limit) {
   return Buffer.concat(chunks, total);
 }
 
-// The only input file is the exact public walkthrough shipped with this release.
+// The only input file is the exact 15-second field-guide clip shipped with this release.
 export async function dubDemo({ confirmed, key, fetchImpl, wait = sleep }) {
-  if (confirmed !== true) throw new DubError('This uploads the demo and spends credits. Pass --confirm to proceed.');
+  if (confirmed !== true) throw new DubError('This uploads the field-guide recap and spends credits. Pass --confirm to proceed.');
   if (!key?.trim()) throw new DubError('Set SARVAM_API_KEY in your local .env first.');
   try {
     const file = await lstat(source);
-    if (!file.isFile() || file.size !== 2958319) throw new DubError('Expected the original 45-second demo.');
+    if (!file.isFile() || file.size !== 394331) throw new DubError('Expected the bundled 15-second field-guide recap.');
     const media = await readFile(source);
-    if (createHash('sha256').update(media).digest('hex') !== demoHash) {
-      throw new DubError('The demo has changed. No video was uploaded.');
+    if (createHash('sha256').update(media).digest('hex') !== recapHash) {
+      throw new DubError('The recap has changed. No video was uploaded.');
     }
     const deadline = AbortSignal.timeout(600_000);
     async function request(url, options) {
@@ -66,8 +66,8 @@ export async function dubDemo({ confirmed, key, fetchImpl, wait = sleep }) {
       return result.data;
     }
     const job = await api('', 'POST', {
-      job_name: 'BoloCircuit Hindi walkthrough', src_lang: 'en-IN', target_langs: ['hi-IN'],
-      export_options: ['video', 'srt'], editor_flow: false,
+      job_name: 'BoloCircuit Hindi field-guide recap', src_lang: 'en-IN', target_langs: ['hi-IN'],
+      export_options: ['video', 'vtt'], editor_flow: false,
       num_speakers: 1, voice_cloning: false, voice_id: 'ishita',
     });
     if (typeof job.job_id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(job.job_id) ||
@@ -92,7 +92,7 @@ export async function dubDemo({ confirmed, key, fetchImpl, wait = sleep }) {
       }
       const { exports } = await api(path + '/export-status');
       if (!Array.isArray(exports)) throw new DubError('Invalid export list.');
-      const [video, captions] = ['video', 'srt'].map(type =>
+      const [video, captions] = ['video', 'vtt'].map(type =>
         exports.find(row => row?.target_language === 'hi-IN' && row.export_type === type && !row.is_stale));
       if ([video, captions].some(item => ['failed', 'cancelled'].includes(item?.status))) {
         throw new DubError('The Hindi export failed.');
@@ -100,18 +100,18 @@ export async function dubDemo({ confirmed, key, fetchImpl, wait = sleep }) {
       if (![video, captions].every(item => item?.status === 'completed' && item.download_url)) continue;
       const links = [video, captions].map(item => signed(item.download_url, 'exports'));
       const mp4 = await bytes(await request(links[0], { method: 'GET' }), 32 * MiB);
-      const srt = await bytes(await request(links[1], { method: 'GET' }), MiB);
+      const vtt = await bytes(await request(links[1], { method: 'GET' }), MiB);
       if (mp4.toString('ascii', 4, 8) !== 'ftyp' ||
-          !/^\s*\d+\s+\d\d:\d\d:\d\d,\d{3} --> \d\d:\d\d:\d\d,\d{3}/.test(srt.toString('utf8'))) {
-        throw new DubError('Expected an MP4 and SubRip captions. Review the exports in Content Studio.');
+          !/^\uFEFF?WEBVTT(?:[ \t].*)?\r?\n/.test(vtt.toString('utf8'))) {
+        throw new DubError('Expected an MP4 and WebVTT captions. Review the exports in Content Studio.');
       }
-      return { mp4, srt };
+      return { mp4, vtt };
     }
     throw new DubError('Waiting for the Hindi exports timed out.');
   } catch (error) {
     // Network errors and provider bodies may include signed URLs. Never log them.
     if (error instanceof DubError) throw error;
-    throw new DubError('Dubbing stopped. Check the demo file, connection and job status.');
+    throw new DubError('Dubbing stopped. Check the recap file, connection and job status.');
   }
 }
 
@@ -128,7 +128,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     if (!(await lstat(root)).isDirectory()) throw new DubError('Expected a local exports directory.');
     const folder = await mkdtemp(join(root, 'hindi-'));
     for (const [type, data] of Object.entries(result)) {
-      await writeFile(join(folder, 'BoloCircuit-hi.' + type), data, { flag: 'wx', mode: 0o600 });
+      await writeFile(join(folder, 'BoloCircuit-Field-Guide-hi.' + type), data, { flag: 'wx', mode: 0o600 });
     }
     console.log('Review the Hindi video and subtitles in', folder);
   } catch (error) {
