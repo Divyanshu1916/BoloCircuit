@@ -3,6 +3,7 @@ import { readFile, realpath, stat } from 'node:fs/promises';
 import { extname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createSarvam, languages, products, ProviderError } from './sarvam.mjs';
+import { readWorksheet, worksheetFormat, WORKSHEET_CALLS } from './worksheet.mjs';
 
 const publicDir = fileURLToPath(new URL('./public/', import.meta.url));
 const mime = new Map(Object.entries({
@@ -14,7 +15,7 @@ const mime = new Map(Object.entries({
   '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf',
   '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg',
 }));
-const routes = new Map(['transcribe', 'dictate', 'speak', 'translate', 'secondExplanation', 'coach'].map(name => ['/api/' + name, name]));
+const routes = new Map(['transcribe', 'dictate', 'speak', 'translate', 'secondExplanation', 'coach', 'worksheet'].map(name => ['/api/' + name, name]));
 const maxWav = 44 + 25 * 16000 * 2;
 
 class HttpError extends Error {
@@ -94,6 +95,15 @@ const validText = (value, limit) => typeof value === 'string' && value.isWellFor
   value.trim().length > 0 && value.length <= limit && !/[\x00-\x08\x0B\x0C\x0E-\x1F]/.test(value);
 
 async function parseInput(req, route) {
+  if (route === 'worksheet') {
+    const lang = req.headers['x-practice-language'];
+    if (!languages.includes(lang)) throw new HttpError(400, 'Unsupported worksheet language.');
+    const type = req.headers['content-type']?.split(';')[0].trim().toLowerCase();
+    if (!['image/png', 'image/jpeg'].includes(type)) throw new HttpError(415, 'Choose a PNG or JPEG.');
+    const image = await readBody(req, type, 1024 * 1024);
+    if ('image/' + worksheetFormat(image) !== type) throw new HttpError(400, 'Check the image format.');
+    return { image, lang };
+  }
   if (route === 'transcribe' || route === 'dictate') return checkWave(await readBody(req, 'audio/wav', maxWav));
   const raw = await readBody(req, 'application/json', 12_288);
   let input;
@@ -152,10 +162,10 @@ function limits(perMinute, daily, now) {
       }
       peers.set(address, count + 1);
     },
-    reserve(wantsPrism) {
+    reserve(wantsPrism, cost = 1) {
       checkDay();
-      if (used >= daily) throw new HttpError(429, 'Daily demo limit reached. Continue locally.');
-      used++;
+      if (used + cost > daily) throw new HttpError(429, 'Daily demo limit reached. Continue locally.');
+      used += cost;
       if (!wantsPrism || used >= daily) return false;
       used++;
       return true;
@@ -182,7 +192,7 @@ export function createBoloCircuitServer({
         throw new HttpError(400, 'Invalid path.');
       }
       if (path === '/api/status' && req.method === 'GET') {
-        return json(res, 200, { live: Boolean(key) && budget.available(), products });
+        return json(res, 200, { live: Boolean(key) && budget.available(), products: [...products, 'Document AI'] });
       }
       if (!path.startsWith('/api/')) {
         if (!['GET', 'HEAD'].includes(req.method)) throw new HttpError(405, 'Use GET or HEAD.');
@@ -202,8 +212,11 @@ export function createBoloCircuitServer({
         const input = await parseInput(req, route);
         if (controller.signal.aborted) return;
         if (route === 'translate' && input.lang === 'en-IN') return json(res, 200, { text: input.text });
-        const checkEvidence = budget.reserve(route === 'coach' && input.stage === 'explain');
-        const result = await provider[route](input, controller.signal, checkEvidence);
+        const checkEvidence = budget.reserve(route === 'coach' && input.stage === 'explain',
+          route === 'worksheet' ? WORKSHEET_CALLS : 1);
+        const result = route === 'worksheet'
+          ? await readWorksheet(input, key, controller.signal, fetchImpl)
+          : await provider[route](input, controller.signal, checkEvidence);
         return json(res, 200, result);
       } finally {
         active--;

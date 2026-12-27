@@ -8,7 +8,7 @@ const worksheetTimeout = () => new ProviderError(504,
 const worksheetUnreadable = () => new ProviderError(422,
   'Could not read a complete worksheet. Try a clearer crop or type your note.');
 
-function worksheetFormat(image) {
+export function worksheetFormat(image) {
   if (!(image instanceof Uint8Array)) throw new ProviderError(400, 'Select a worksheet image.');
   if (image.length > 1024 * 1024) throw new ProviderError(413, 'Keep the image at or below 1 MiB.');
   // Never use a supplied filename, extension or MIME type to build the upstream form.

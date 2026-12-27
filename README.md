@@ -99,4 +99,10 @@ Provider-boundary tests use mocked replies. A live API call through the public R
 
 After the repair, open **Speak or get feedback**, record your explanation, and review the editable draft before keeping it. The app shows the raw transcript when it differs. If cleanup is unavailable, the raw words remain editable. If the microphone or request fails, you can type the note.
 
-Render sends each recording to Sarvam once using its server-side key. The recording limit is 22 seconds in the browser. At the published pay-as-you-go rate of ₹0.50 per minute, a full recording costs about ₹0.18. A live Render request returned a clean, editable note from a short synthetic audio sample on 27 December 2026. The browser microphone and save flow still need verification. [Dictate pricing](https://docs.sarvam.ai/api/getting-started/pricing)
+Render sends each recording to Sarvam once using its server-side key. The recording limit is 22 seconds in the browser. At the published pay-as-you-go rate of ₹0.50 per minute, a full recording costs about ₹0.18. A live Render request returned a clean, editable note from a short synthetic audio sample on 27 December 2026. A public browser microphone test also saved the dictated note and logged Dictate under successful calls. [Dictate pricing](https://docs.sarvam.ai/api/getting-started/pricing)
+
+### Import a worksheet with Document AI
+
+Open the text or voice dialog and expand **Read a worksheet with Document AI**. Use a JPEG or PNG up to 1 MiB. Select **Read selected image**, review the extracted text, then choose **Add draft to note** to edit it. Upload only your own cropped exercise with personal details removed. You can type the readings manually if the import fails.
+
+Each explicit upload submits one Document AI Parse job to the server-side API. On pay as you go, Parse costs ₹0.50 per page. [Document AI pricing](https://docs.sarvam.ai/doc-ai/resources/pricing)

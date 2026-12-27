@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { createBoloCircuitServer } from '../server.mjs';
 import { ProviderError, languages } from '../sarvam.mjs';
 import { readWorksheet, WORKSHEET_CALLS } from '../worksheet.mjs';
 import { createLabApi } from '../api.mjs';
@@ -147,4 +149,32 @@ test('worksheet API checks the MIME type before reserving the full polling budge
   assert.deepEqual(await send('image/png'), { text: 'B = 5 V' });
   await assert.rejects(send('image/png'), { status: 429 });
   assert.equal(calls, 3);
+});
+
+test('Render worksheet route parses an image once and returns the reviewed draft format', async t => {
+  const calls = [];
+  const server = createBoloCircuitServer({
+    apiKey: key,
+    daily: WORKSHEET_CALLS,
+    fetchImpl: async url => {
+      calls.push(url);
+      const response = url.endsWith('/parse') ? state('pending')
+        : url.endsWith('/status') ? state('completed')
+        : output([{ text: 'C measured 5 V.' }]);
+      return Response.json(response);
+    },
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const send = body => fetch(origin + '/api/worksheet', {
+    method: 'POST',
+    headers: { origin, 'content-type': 'image/png', 'x-practice-language': 'en-IN' },
+    body,
+  });
+  assert.equal((await send(png.slice(0, -1))).status, 415);
+  assert.deepEqual(await (await send(png)).json(), { text: 'C measured 5 V.' });
+  assert.equal((await send(png)).status, 429);
+  assert.deepEqual(calls, [base + 'parse', base + id + '/status', base + id + '/results']);
 });
