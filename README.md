@@ -1,15 +1,19 @@
 # BoloCircuit
 
-## Live demo
-
-[Open the deployed BoloCircuit lab](https://bolocircuit-sarvam-lab.onrender.com)
-
-
-**Why is the LED dark?** Make a prediction in your own language, measure a virtual circuit and explain which reading changed your mind. Then find a different fault without hints.
+**Why is the LED dark?** First-year electronics students may know Ohm’s law and still struggle to decide where to put the probe. BoloCircuit is a browser-based practice lab where they make a prediction, test it with a virtual multimeter, and explain which reading changed their mind.
 
 Sarvam Year-End Hackathon 2026 · Learn a New Skill · Divyanshu Kumar, DIT University
 
-## Try it in a minute
+[Open the public lab](https://bolocircuit-sarvam-lab.onrender.com) · [Download the narrated local walkthrough](https://raw.githubusercontent.com/Divyanshu1916/BoloCircuit/main/public/BoloCircuit-Demo-Voiceover.mp4) · [75-second recording guide](docs/JUDGE-DEMO.md)
+
+## Try the judge walkthrough
+
+1. Open the public lab. The free Render instance may take a minute to wake.
+2. Keep the default **Guided lab** board. Select **हिन्दी** and, when available, open **Speak or type your idea**. Record or type: “मुझे लगता है कि जंपर ढीला है। मैं पॉइंट बी मापना चाहता हूँ। वहाँ शून्य वोल्ट होना चाहिए।” Review and correct the transcript or suggested controls before measuring.
+3. Compare a **0 V** prediction with the actual **5 V at B**. Measure **C**, then test **Reconnect jumper** followed by **Flip LED**. The default board shows **9.09 mA** after the correct repair.
+4. Explain your repair using the measured voltage. Request feedback if the coach is available, save to the **Lab book**, then try **Blind challenge**. If voice or coaching is unavailable, choose a fault manually and type your explanation.
+
+## Run locally
 
 Use Node.js 24, or 22.13 and above. No npm dependencies, database or build step are required.
 
@@ -67,7 +71,7 @@ English plus Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marath
 
 ## Verification and limits
 
-`npm test` runs offline simulation, localisation and HTTP tests with a mocked provider. The mock is installed only in tests. The browser never fabricates transcripts or AI answers. [Live checks](docs/VALIDATION.md) are separate. The original development run did not use a live Sarvam key.
+`npm test` runs offline simulation, localisation and HTTP tests with a mocked provider. The mock is installed only in tests. The browser never fabricates transcripts or AI answers. [Live checks](docs/VALIDATION.md) are separate. A local live smoke test returned successful responses from Saaras, Sarvam 105B, Mayura, Bulbul and Prism on retry. It uses fixed examples and synthetic audio. Public microphone quality, playback and phone behavior require separate browser checks.
 
 This educational DC model assumes ideal wiring, one failure, weak pull-downs and a fixed 2 V LED drop. Real parts and unconnected nodes can behave differently. This software is not a hardware repair procedure. Read [model and truth table](docs/PHYSICS.md) and [API details](docs/APIS.md).
 
