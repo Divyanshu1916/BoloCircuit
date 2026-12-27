@@ -93,7 +93,7 @@ Developed with AI assistance for research, implementation and testing. All measu
 
 After repairing the board, type an explanation citing a meter reading. In connected mode, select **Get a second explanation · Gemma 4**. This sends the note, language and circuit readings through the server to Gemma 4. The response appears separately from the student's note. Closing it returns to the original note.
 
-Provider-boundary tests use mocked replies. A live API call through the public Render deployment returned a Gemma 4 explanation using the guided lab’s 5 V reading and 9.09 mA result. The browser walkthrough also returned a Gemma 4 reply and recorded Token Factory under successful Sarvam calls in the lab book. Video capture is pending. The button makes one request with a 220-output-token limit. [Token Factory pricing](https://docs.sarvam.ai/api/token-factory)
+Provider-boundary tests use mocked replies. A live API call through the public Render deployment returned a Gemma 4 explanation using the guided lab’s 5 V reading and 9.09 mA result. The browser walkthrough also returned a Gemma 4 reply and recorded Token Factory under successful Sarvam calls in the lab book. The live Gemma 4 recording was captured. The README’s video link above still points to the earlier local walkthrough. The button makes one request with a 220-output-token limit. [Token Factory pricing](https://docs.sarvam.ai/api/token-factory)
 
 ### Dictate a lab-book note
 
@@ -109,6 +109,6 @@ Each explicit upload submits one Document AI Parse job to the server-side API. O
 
 ### Optional spoken viva with Sarvam Voice Agents
 
-BoloCircuit Viva v3 asked both questions in Sarvam’s Voice Agents test panel. The public integration is pending configuration and a browser test. For the guided reversed-LED repair, the **Start spoken viva** button appears when all four Voice Agents settings in `.env.example` are set as Render environment variables. The public app uses Sarvam’s Web SDK through a single server-side session route pinned to v3; the Voice Agents workspace API key remains on Render. The learner can return to typing at any time.
+BoloCircuit Viva v3 asked both questions in Sarvam’s Voice Agents test panel. The public Render status endpoint has reported `voiceViva: true`, confirming configuration. A complete voice call from BoloCircuit is pending verification. For the guided reversed-LED repair, the **Start spoken viva** button appears when all four Voice Agents settings in `.env.example` are set as Render environment variables. The public app uses Sarvam’s Web SDK through a single server-side session route pinned to v3; the Voice Agents workspace API key remains on Render. The learner can return to typing at any time.
 
 The demo server allows two session starts per UTC day per running instance. Sarvam bills pay-as-you-go calls in one-minute increments at ₹3.50 per minute. [Voice Agents pricing](https://docs.sarvam.ai/voice-agents/pricing)
