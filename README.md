@@ -87,3 +87,10 @@ This educational DC model assumes ideal wiring, one failure, weak pull-downs and
 
 Developed with AI assistance for research, implementation and testing. All measurements shown are simulated. No student outcomes are claimed.
 
+
+
+### Optional second explanation (Token Factory)
+
+After repairing the board, type an explanation citing a meter reading. In connected mode, select **Get a second explanation · Gemma 4**. This sends the note, language and circuit readings through the server to Gemma 4. The response appears separately from the student's note. Closing it returns to the original note.
+
+Provider-boundary tests use mocked replies. Public live verification is pending. The button makes one request with a 220-output-token limit. [Token Factory pricing](https://docs.sarvam.ai/api/token-factory)

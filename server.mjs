@@ -14,7 +14,7 @@ const mime = new Map(Object.entries({
   '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf',
   '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg',
 }));
-const routes = new Map(['transcribe', 'speak', 'translate', 'coach'].map(name => ['/api/' + name, name]));
+const routes = new Map(['transcribe', 'speak', 'translate', 'secondExplanation', 'coach'].map(name => ['/api/' + name, name]));
 const maxWav = 44 + 25 * 16000 * 2;
 
 class HttpError extends Error {
@@ -102,7 +102,7 @@ async function parseInput(req, route) {
   } catch {
     throw new HttpError(400, 'Malformed JSON.');
   }
-  const coach = route === 'coach';
+  const coach = route === 'secondExplanation' || route === 'coach';
   if (!fields(input, coach ? ['text', 'lang', 'stage', 'context'] : ['text', 'lang']) ||
       !validText(input.text, 600) || !languages.includes(input.lang)) {
     throw new HttpError(400, 'Provide 1–600 characters and a supported language.');
@@ -117,6 +117,9 @@ async function parseInput(req, route) {
       (c.repair != null && (stage !== 'explain' || !validText(c.repair, 100))) ||
       (c.current != null && (stage !== 'explain' || !inRange(c.current, 0, 24_000)))) {
     throw new HttpError(400, 'Invalid stage, circuit values or measurements.');
+  }
+  if (route === 'secondExplanation' && (stage !== 'explain' || !c.repair || c.current == null || !Object.keys(c.readings).length)) {
+    throw new HttpError(400, 'Repair the board and take a reading first.');
   }
   return input;
 }
@@ -235,3 +238,4 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   });
   server.listen(port, host, () => console.log(`BoloCircuit listening on http://${host}:${port}`));
 }
+

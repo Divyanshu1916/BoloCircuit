@@ -151,6 +151,7 @@
          `<div class="comparison">${line('Before repair',s.tests.map(t=>t.node+' '+t.actual+' V').join(' · '))}${line('Repair',L[fixKeys[s.board.fault]])}${line('Current after repair',truth().current.toFixed(2)+' mA')}</div>
          <textarea id="explain" rows="3" maxlength="600" placeholder="Use a reading from your tests…" aria-label="Your explanation">${safe(s.explanation)}</textarea>`+
          (live?action('talk',icon('wave')+' Speak or get feedback','soft'):'')+coachReply()+
+         (live?action('secondExplanation','Get a second explanation · Gemma 4','soft'):'')+
          action('viva',live?'Practise a viva with Gemma 4':'Try a practice viva','link')+
          `<div class="push">${action('save',icon('save',18)+' Save to lab book','primary',!s.explanation.trim())}${action('summary','Finish without a note','plain')}</div>`;
     }else{
@@ -361,6 +362,21 @@
       <details><summary>Check your answer</summary><p>${safe(card.answer)}</p></details>
       ${action('close','Back to my explanation')}`);
   }
+  async function secondExplanation(){
+    if(!s.fixed || !s.explanation.trim())return notify('Write your explanation first.');
+    const context={supply:s.board.supply,resistance:s.board.resistance,readings:s.readings,
+      repair:english[fixKeys[s.board.fault]],current:truth().current};
+    show('Second explanation','<p role="status">Asking Gemma 4 about your readings…</p>');
+    const id=modalEpoch;
+    try {
+      const response=await Voice.post('secondExplanation',{text:s.explanation.trim(),lang,stage:'explain',context});
+      if(id!==modalEpoch)return;
+      track('Token Factory');
+      show('Second explanation · Gemma 4','<p>'+safe(response.text)+'</p>'+action('close','Back to my note'));
+    }catch{
+      if(id===modalEpoch)show('Second explanation unavailable','<p>Your typed lab note is still here.</p>'+action('close','Back to my note'));
+    }
+  }
   async function viva(){
     if(!s.fixed||s.phase!=='justify')return;
     if(!live)return showCard(practiceCard(),'Local practice · Ohm’s law');
@@ -456,6 +472,7 @@
       case 'record':recording();break;
       case 'readSheet':readSheet();break;
       case 'appendSheet':appendSheet();break;
+      case 'secondExplanation':secondExplanation();break;
       case 'viva':viva();break;
       case 'loadViva':loadViva();break;
       case 'localViva':showCard(practiceCard(),'Local practice · Ohm’s law');break;
@@ -481,3 +498,4 @@
     }).catch(()=>{});
   }
 })();
+
