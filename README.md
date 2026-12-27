@@ -99,4 +99,4 @@ Provider-boundary tests use mocked replies. A live API call through the public R
 
 After the repair, open **Speak or get feedback**, record your explanation, and review the editable draft before keeping it. The app shows the raw transcript when it differs. If cleanup is unavailable, the raw words remain editable. If the microphone or request fails, you can type the note.
 
-Render sends each recording to Sarvam once using its server-side key. The recording limit is 22 seconds in the browser. At the published pay-as-you-go rate of ₹0.50 per minute, a full recording costs about ₹0.18. Browser verification is pending. [Dictate pricing](https://docs.sarvam.ai/api/getting-started/pricing)
+Render sends each recording to Sarvam once using its server-side key. The recording limit is 22 seconds in the browser. At the published pay-as-you-go rate of ₹0.50 per minute, a full recording costs about ₹0.18. A live Render request returned a clean, editable note from a short synthetic audio sample on 27 December 2026. The browser microphone and save flow still need verification. [Dictate pricing](https://docs.sarvam.ai/api/getting-started/pricing)
