@@ -8,6 +8,8 @@ Sarvam Year-End Hackathon 2026 · Learn a New Skill · Divyanshu Kumar, DIT Univ
 
 ## Try the judge walkthrough
 
+On 27 December, the public deployment loaded in **Local practice** mode. The circuit walkthrough is available there. Live coaching and recording require a configured Sarvam key on Render. The narrated download shows the local simulator walkthrough.
+
 1. Open the public lab. The free Render instance may take a minute to wake.
 2. Keep the default **Guided lab** board. Select **हिन्दी** and, when available, open **Speak or type your idea**. Record or type: “मुझे लगता है कि जंपर ढीला है। मैं पॉइंट बी मापना चाहता हूँ। वहाँ शून्य वोल्ट होना चाहिए।” Review and correct the transcript or suggested controls before measuring.
 3. Compare a **0 V** prediction with the actual **5 V at B**. Measure **C**, then test **Reconnect jumper** followed by **Flip LED**. The default board shows **9.09 mA** after the correct repair.
