@@ -93,4 +93,4 @@ Developed with AI assistance for research, implementation and testing. All measu
 
 After repairing the board, type an explanation citing a meter reading. In connected mode, select **Get a second explanation · Gemma 4**. This sends the note, language and circuit readings through the server to Gemma 4. The response appears separately from the student's note. Closing it returns to the original note.
 
-Provider-boundary tests use mocked replies. Public live verification is pending. The button makes one request with a 220-output-token limit. [Token Factory pricing](https://docs.sarvam.ai/api/token-factory)
+Provider-boundary tests use mocked replies. A live API call through the public Render deployment returned a Gemma 4 explanation using the guided lab’s 5 V reading and 9.09 mA result. Browser walkthrough and video capture are pending. The button makes one request with a 220-output-token limit. [Token Factory pricing](https://docs.sarvam.ai/api/token-factory)
