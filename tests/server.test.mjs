@@ -376,6 +376,8 @@ test('Cowork sends only aggregate counts, returns public text and applies a sepa
   assert.deepEqual(await response.json(), { text: 'Measure B and C.' });
   assert.deepEqual(calls.map(call => call.path), ['/v1/conversations', '/v1/responses']);
   assert.equal(calls[1].request.headers.authorization, 'Bearer cowork-secret');
+  assert.equal(calls[0].request.headers['x-panja-origin'], undefined);
+  assert.equal(calls[1].body.stream, true);
   assert.deepEqual(JSON.parse(calls[1].body.message.parts[0].text.split('\n').at(-1)), counts);
   assert.equal((await (await get('/api/status')).json()).coworkStudyPlan, undefined);
   assert.equal((await send('cowork', counts)).status, 429);

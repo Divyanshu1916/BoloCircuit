@@ -3,6 +3,8 @@ import { ProviderError } from './sarvam.mjs';
 
 const base = 'https://chat.sarvamclaw.sarvam.ai';
 const validId = value => typeof value === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$/.test(value);
+// Native Cowork agents use a regular chat session. The Managed Agents origin
+// selects deployed, versioned agents instead.
 const unavailable = () => new ProviderError(502, 'Cowork could not generate a study plan. You can copy the request and open Cowork.');
 
 async function readPlan(response) {
@@ -38,7 +40,6 @@ export function createCowork({ key, agent } = {}, fetchImpl = globalThis.fetch) 
   const headers = {
     authorization: `Bearer ${key.trim()}`,
     'content-type': 'application/json',
-    'x-panja-origin': 'managed_agents',
   };
   return async (summary, signal) => {
     const until = AbortSignal.any([signal, AbortSignal.timeout(55_000)]);
@@ -47,6 +48,9 @@ export function createCowork({ key, agent } = {}, fetchImpl = globalThis.fetch) 
     });
     try {
       const session = await post('/v1/conversations', { agentId: agent });
+      if ([401, 403, 404].includes(session.status)) {
+        throw new ProviderError(502, 'This server key cannot access the Cowork coach in its workspace. You can copy the request instead.');
+      }
       if (!session.ok) throw unavailable();
       const { id } = await session.json();
       if (!validId(id)) throw unavailable();
@@ -58,7 +62,7 @@ export function createCowork({ key, agent } = {}, fetchImpl = globalThis.fetch) 
         JSON.stringify(summary),
       ].join('\n');
       const reply = await post('/v1/responses', {
-        id, agentId: agent, message: { id: randomUUID(), role: 'user', parts: [{ type: 'text', text }] },
+        id, agentId: agent, stream: true, message: { id: randomUUID(), role: 'user', parts: [{ type: 'text', text }] },
       });
       if (!reply.ok) throw unavailable();
       return { text: await readPlan(reply) };
