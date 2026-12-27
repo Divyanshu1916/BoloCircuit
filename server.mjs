@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createSarvam, languages, products, ProviderError } from './sarvam.mjs';
 import { readWorksheet, worksheetFormat, WORKSHEET_CALLS } from './worksheet.mjs';
 
+import { createCowork } from './cowork.mjs';
 import { createVoiceAgent, voiceSessionPath } from './voice-agent.mjs';
 
 const publicDir = fileURLToPath(new URL('./public/', import.meta.url));
@@ -20,7 +21,7 @@ const mime = new Map(Object.entries({
   '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8',
   '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg',
 }));
-const routes = new Map(['transcribe', 'dictate', 'speak', 'translate', 'secondExplanation', 'coach', 'worksheet'].map(name => ['/api/' + name, name]));
+const routes = new Map(['transcribe', 'dictate', 'speak', 'translate', 'secondExplanation', 'coach', 'worksheet', 'cowork'].map(name => ['/api/' + name, name]));
 const maxWav = 44 + 25 * 16000 * 2;
 
 class HttpError extends Error {
@@ -141,6 +142,18 @@ async function parseInput(req, route) {
   } catch {
     throw new HttpError(400, 'Malformed JSON.');
   }
+  if (route === 'cowork') {
+    const count = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
+    if (!fields(input, ['solved_boards', 'first_fix_count', 'probes']) ||
+        !count(input.solved_boards, 20) || !input.solved_boards ||
+        !count(input.first_fix_count, input.solved_boards) || !fields(input.probes, ['A', 'B', 'C']) ||
+        !['A', 'B', 'C'].every(point => {
+          const probe = input.probes[point];
+          return fields(probe, ['correct', 'predictions']) && count(probe.predictions, input.solved_boards) &&
+            count(probe.correct, probe.predictions);
+        })) throw new HttpError(400, 'Provide only valid aggregate lab-book counts.');
+    return input;
+  }
   const coach = route === 'secondExplanation' || route === 'coach';
   if (!fields(input, coach ? ['text', 'lang', 'stage', 'context'] : ['text', 'lang']) ||
       !validText(input.text, 600) || !languages.includes(input.lang)) {
@@ -203,10 +216,12 @@ function limits(perMinute, daily, now) {
 }
 
 export function createBoloCircuitServer({
-  apiKey = '', fetchImpl = globalThis.fetch, perMinute = 24, daily = 300, now = Date.now, voiceAgent,
+  apiKey = '', fetchImpl = globalThis.fetch, perMinute = 24, daily = 300, now = Date.now, voiceAgent, cowork, coworkDaily = 6,
 } = {}) {
   const key = apiKey.trim();
   const createVoiceSession = createVoiceAgent(voiceAgent, fetchImpl, now);
+  const generatePlan = createCowork(cowork, fetchImpl);
+  const coworkBudget = limits(2, coworkDaily, now);
   const provider = createSarvam(key, fetchImpl);
   const budget = limits(perMinute, daily, now);
   let active = 0;
@@ -223,7 +238,8 @@ export function createBoloCircuitServer({
       }
       if (path === '/api/status' && req.method === 'GET') {
         return json(res, 200, { live: Boolean(key) && budget.available(), products: [...products, 'Token Factory', 'Document AI', ...(createVoiceSession ? ['Voice Agents'] : [])],
-          ...(createVoiceSession ? { voiceViva: true } : {}) });
+          ...(createVoiceSession ? { voiceViva: true } : {}),
+          ...(generatePlan && coworkBudget.available() ? { coworkStudyPlan: true } : {}) });
       }
       if (path === voiceSessionPath && createVoiceSession) {
         if (req.method !== 'GET') throw new HttpError(405, 'Use GET.');
@@ -242,8 +258,11 @@ export function createBoloCircuitServer({
       if (!route) throw new HttpError(path === '/api/status' ? 405 : 404, 'Unknown API request.');
       if (req.method !== 'POST') throw new HttpError(405, 'Use POST.');
       checkOrigin(req.headers);
-      if (!key) throw new HttpError(503, 'Sarvam is not configured. Continue locally.');
-      budget.checkPeer(req.socket.remoteAddress);
+      if (route === 'cowork' ? !generatePlan : !key) {
+        throw new HttpError(503, 'This Sarvam feature is not configured. Continue locally.');
+      }
+      const routeBudget = route === 'cowork' ? coworkBudget : budget;
+      routeBudget.checkPeer(req.socket.remoteAddress);
       if (active >= 6) throw new HttpError(429, 'The demo is busy. Try again shortly.');
       active++;
       const controller = new AbortController();
@@ -252,6 +271,10 @@ export function createBoloCircuitServer({
         const input = await parseInput(req, route);
         if (controller.signal.aborted) return;
         if (route === 'translate' && input.lang === 'en-IN') return json(res, 200, { text: input.text });
+        if (route === 'cowork') {
+          routeBudget.reserve(false);
+          return json(res, 200, await generatePlan(input, controller.signal));
+        }
         const checkEvidence = budget.reserve(route === 'coach' && input.stage === 'explain',
           route === 'worksheet' ? WORKSHEET_CALLS : 1);
         const result = route === 'worksheet'
@@ -292,6 +315,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       workspace: process.env.SARVAM_VOICE_WORKSPACE_ID,
       agent: process.env.SARVAM_VOICE_AGENT_ID,
     },
+    cowork: {
+      key: process.env.SARVAM_COWORK_KEY || process.env.SARVAM_API_KEY,
+      agent: process.env.SARVAM_COWORK_AGENT_ID,
+    },
+    coworkDaily: envInt('SARVAM_COWORK_DAILY_LIMIT', 6, 0, 1000),
     perMinute: envInt('API_PER_MINUTE', 24, 1, 10000),
     daily: envInt('SARVAM_DAILY_LIMIT', 300, 0, 100000),
   });

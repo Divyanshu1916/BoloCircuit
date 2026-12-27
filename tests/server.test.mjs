@@ -356,3 +356,41 @@ test('the demo MP4 supports metadata, byte ranges and a full download', async t 
   assert.match(captions.headers.get('content-type'), /^text\/vtt/);
   assert.match(await captions.text(), /^WEBVTT/);
 });
+
+test('Cowork sends only aggregate counts, returns public text and applies a separate budget', async t => {
+  const counts = { solved_boards: 2, first_fix_count: 1, probes: {
+    A: { correct: 0, predictions: 0 }, B: { correct: 1, predictions: 2 }, C: { correct: 2, predictions: 2 },
+  } };
+  const { calls, get, send } = await rig(t, path => {
+    if (path === '/v1/conversations') return { id: 'session_test' };
+    return new Response([
+      'data: {"type":"reasoning-delta","delta":"hidden"}',
+      'data: {"type":"text-delta","delta":"Measure B and C."}',
+      'data: {"type":"finish","finishReason":"stop"}', '',
+    ].join('\r\n\r\n'), { headers: { 'content-type': 'text/event-stream' } });
+  }, { cowork: { key: 'cowork-secret', agent: 'study_coach' }, coworkDaily: 1 });
+  assert.equal((await (await get('/api/status')).json()).coworkStudyPlan, true);
+  assert.equal((await send('cowork', { ...counts, note: 'private' })).status, 400);
+  const response = await send('cowork', counts);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { text: 'Measure B and C.' });
+  assert.deepEqual(calls.map(call => call.path), ['/v1/conversations', '/v1/responses']);
+  assert.equal(calls[1].request.headers.authorization, 'Bearer cowork-secret');
+  assert.deepEqual(JSON.parse(calls[1].body.message.parts[0].text.split('\n').at(-1)), counts);
+  assert.equal((await (await get('/api/status')).json()).coworkStudyPlan, undefined);
+  assert.equal((await send('cowork', counts)).status, 429);
+});
+
+test('Cowork rejects incomplete provider output and remains optional', async t => {
+  const counts = { solved_boards: 1, first_fix_count: 0, probes: {
+    A: { correct: 0, predictions: 0 }, B: { correct: 0, predictions: 0 }, C: { correct: 0, predictions: 0 },
+  } };
+  const configured = await rig(t, path => path === '/v1/conversations' ? { id: 'session_test' } :
+    new Response('data: {"type":"text-delta","delta":"partial"}\n\n', {
+      headers: { 'content-type': 'text/event-stream' },
+    }), { cowork: { key, agent: 'study_coach' } });
+  assert.equal((await configured.send('cowork', counts)).status, 502);
+  const disabled = await rig(t);
+  assert.equal((await disabled.send('cowork', counts)).status, 503);
+  assert.equal(disabled.calls.length, 0);
+});

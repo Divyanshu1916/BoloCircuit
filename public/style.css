@@ -201,3 +201,5 @@ details p{font-size:.92rem}
 .worksheet #draft{background:var(--shade)}
 @media(max-width:920px){.bottom{flex-wrap:wrap;gap:.6rem}.bench-links{justify-content:flex-start}}
 @media(max-width:440px){.bench-links{gap:.6rem!important}.bench-links a{font-size:.875rem}.bench-links #connection{width:100%;justify-content:flex-start}}
+
+#studyPlanAnswer p { white-space: pre-wrap; overflow-wrap: anywhere; }

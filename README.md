@@ -63,7 +63,7 @@ One board supports 4 causes × 4 source settings × 4 resistance values. These a
 | Document AI | Reads a worksheet image into a draft the learner can review and edit. | Public API test and browser worksheet preview. |
 | Voice Agents | Runs a short spoken viva after the guided reversed-LED repair. | Sarvam test panel and project-owner confirmation of a completed public BoloCircuit call. |
 | Content Studio | Dubs the 15-second field-guide recap in Hindi with the Ishita preset voice. | Native Studio job completed and MP4 export downloaded. The free watermarked export is available in Studio. [Workflow](docs/DUBBING.md) |
-| Cowork | Turns aggregate lab-book counts into a 10-minute practice plan. Open **Lab book → Prepare a Cowork study plan** to copy the request into the private Study Coach. | Native Cowork playground test with sample counts. [Instructor workflow](docs/INSTRUCTOR.md#plan-a-follow-up-exercise-with-cowork) |
+| Cowork | Turns aggregate lab-book counts into a 10-minute practice plan. Open **Lab book → Prepare a Cowork study plan** to generate a plan in the app when the server has Cowork access. The copy option works with a private Study Coach. | Native Cowork playground test with sample counts. [Instructor workflow](docs/INSTRUCTOR.md#plan-a-follow-up-exercise-with-cowork) |
 
 [Validation notes](docs/VALIDATION.md)
 

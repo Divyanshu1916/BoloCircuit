@@ -36,7 +36,7 @@
   const safe=value=>String(value??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
   const names=['A','B','C'],fixKeys={supply:'fixSupply',link:'fixLink',resistor:'fixResistor',led:'fixLed'};
   const english=LANGS['en-IN'];
-  let voiceViva=false, endViva;
+  let voiceViva=false, coworkAvailable=false, endViva;
   let lang='en-IN', L=english, live=false, modalEpoch=0, noticeTimer, s, records=[];
   try{
     const saved=JSON.parse(localStorage.getItem('bolocircuit-v1')||'[]');
@@ -240,13 +240,40 @@
       const {correct,predictions}=summary.probes[point];
       return line('Point '+point,predictions?correct+' of '+predictions+' correct':'Untested');
     }).join('');
-    show('Plan your next practice',`<p>Review your counts, then copy the request into your Cowork workspace. The request includes counts only. Your lab notes, dates and recordings stay here.</p>
+    show('Plan your next practice',`<p>Review your counts. ${coworkAvailable?'Generate a plan here or copy the request into your Cowork workspace.':'Copy the request into your Cowork workspace.'} The request includes counts only. Your lab notes, dates and recordings stay here.</p>
       <div class="comparison">${line('Solved boards',summary.solved_boards)}${line('Fixed on first try',summary.first_fix_count)}${probeCounts}</div>
       <textarea id="studyPlanRequest" rows="6" readonly aria-label="Cowork study-plan request">${safe(StudyPlan.request(summary))}</textarea>
       <p id="studyPlanStatus" class="sub" role="status"></p>
-      <div class="push">${action('copyStudyPlan','Copy Cowork request','primary')}
+      <div id="studyPlanAnswer" hidden><h3>Your 10-minute study plan</h3><p></p></div>
+      <div class="push">${coworkAvailable?action('generateStudyPlan','Generate with Cowork','primary'):''}
+      ${action('copyStudyPlan','Copy Cowork request',coworkAvailable?'soft':'primary')}
       <a href="https://indus.sarvam.ai/indus" target="_blank" rel="noopener noreferrer">Open Indus Cowork</a>
       ${action('book','Back to lab book','plain')}</div>`);
+  }
+  async function generateStudyPlan(button){
+    const status=$('#studyPlanStatus'), answer=$('#studyPlanAnswer'), id=modalEpoch;
+    button.disabled=true;
+    answer.hidden=true;
+    status.textContent='Asking Cowork to make your study plan…';
+    try {
+      const response=await fetch('/api/cowork',{
+        method:'POST',headers:{'content-type':'application/json'},
+        body:JSON.stringify(StudyPlan.summarize(records)),signal:AbortSignal.timeout(60_000)
+      });
+      const data=await response.json();
+      if(id!==modalEpoch)return;
+      if(!response.ok||typeof data.text!=='string'){
+        status.textContent=data.error||'Cowork did not return a study plan. You can copy the request instead.';
+        return;
+      }
+      answer.querySelector('p').textContent=data.text;
+      answer.hidden=false;
+      status.textContent='Your Cowork study plan is ready.';
+    }catch{
+      if(id===modalEpoch)status.textContent='Could not reach Cowork. You can copy the request instead.';
+    }finally{
+      if(id===modalEpoch)button.disabled=false;
+    }
   }
   async function copyStudyPlan(){
     const box=$('#studyPlanRequest'), status=$('#studyPlanStatus');
@@ -540,6 +567,7 @@
       case 'save':storeCase(true);break;
       case 'summary':storeCase(false);break;
       case 'studyPlan':studyPlan();break;
+      case 'generateStudyPlan':generateStudyPlan(b);break;
       case 'copyStudyPlan':copyStudyPlan();break;
       case 'export':{
         const href=URL.createObjectURL(new Blob([JSON.stringify(records,null,2)],{type:'application/json'}));
@@ -554,6 +582,7 @@
   if(location.protocol!=='file:'&&!window.LOCAL_EDITION){
     fetch('/api/status',{signal:AbortSignal.timeout(4000)}).then(r=>r.ok?r.json():null).then(data=>{
       voiceViva=data?.voiceViva===true;
+      coworkAvailable=data?.coworkStudyPlan===true;
       if(data?.live===true)live=true;
       if(live||voiceViva){updates();if(!modal.open&&['idea','justify'].includes(s.phase))displayCoach();}
     }).catch(()=>{});
