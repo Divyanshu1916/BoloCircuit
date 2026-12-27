@@ -17,7 +17,7 @@ const mime = new Map(Object.entries({
   '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.avif': 'image/avif',
   '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf',
-  '.mp4': 'video/mp4',
+  '.mp4': 'video/mp4', '.vtt': 'text/vtt; charset=utf-8',
   '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg',
 }));
 const routes = new Map(['transcribe', 'dictate', 'speak', 'translate', 'secondExplanation', 'coach', 'worksheet'].map(name => ['/api/' + name, name]));

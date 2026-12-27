@@ -351,4 +351,8 @@ test('the demo MP4 supports metadata, byte ranges and a full download', async t 
   const download = await fetch(url);
   assert.equal(download.status, 200);
   assert.equal((await download.arrayBuffer()).byteLength, size);
+  const captions = await get('/narration.vtt');
+  assert.equal(captions.status, 200);
+  assert.match(captions.headers.get('content-type'), /^text\/vtt/);
+  assert.match(await captions.text(), /^WEBVTT/);
 });
