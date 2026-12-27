@@ -1,6 +1,6 @@
 // Only this module talks to Sarvam. Never send a key, raw provider response,
 // or provider error body to the browser.
-export const products = ['Saaras', 'Sarvam 105B', 'Sarvam Prism', 'Mayura', 'Bulbul'];
+export const products = ['Saaras', 'Sarvam 105B', 'Sarvam Prism', 'Mayura', 'Bulbul', 'Dictate'];
 
 const voices = {
   'en-IN': 'ishita', 'hi-IN': 'priya', 'bn-IN': 'roopa', 'ta-IN': 'ishita',
@@ -195,6 +195,28 @@ export function createSarvam(key, fetchImpl = globalThis.fetch) {
       feedback: questions[choice.question], evidence,
     };
   }
+  async function dictate(wav, signal) {
+    const data = new FormData();
+    data.set('file', new Blob([wav], { type: 'audio/wav' }), 'explanation.wav');
+    data.set('model', 'dictate-v1');
+    data.set('language_code', 'auto');
+    data.set('mode', 'codemix');
+    data.set('style', JSON.stringify({
+      preset: 'clean',
+      rules: 'Keep all measured values, units, and test point letters unchanged. Keep the original language.',
+    }));
+    data.set('vocabulary', JSON.stringify(['LED', 'jumper', 'resistor'].map(word => ({ word }))));
+    const { transcript, text, degraded, language_code } = await post('/v2/dictate', data, signal);
+    if (typeof transcript !== 'string') throw new ProviderError();
+    const raw = transcript.trim();
+    if (!raw) throw new ProviderError(422, 'No clear speech detected. Try again or type your answer.');
+    const fallback = degraded != null || typeof text !== 'string' || !text.trim();
+    return {
+      transcript: fallback ? raw : text.trim(), raw, degraded: fallback,
+      language: typeof language_code === 'string' ? language_code : 'unknown',
+    };
+  }
+
   async function secondExplanation({ text, lang, context }, signal) {
     const result = await post('/v2/chat/completions', {
       model: 'gemma4', max_tokens: 220, temperature: 0.2,
@@ -208,6 +230,6 @@ export function createSarvam(key, fetchImpl = globalThis.fetch) {
     return { text: answer.trim() };
   }
 
-  return { transcribe, speak, translate, coach, secondExplanation };
+  return { transcribe, speak, translate, coach, secondExplanation, dictate };
 }
 

@@ -264,7 +264,7 @@
       label.textContent=isOn?'Recording your answer. Tap Stop when done.':state==='await'?'Allow the microphone to record.':product+' is preparing your draft.';
       $('#transcript').disabled=true;toggleSend();
     },data=>{
-      track(product);
+      if(!data.degraded)track(product);
       $('#transcript').value=data.transcript.slice(0,600);
       label.textContent=product+' · '+data.language+(data.degraded?' · Raw transcript only.':'')+' Check point letters, units and voltages before using.';
       const raw=$('#rawText');

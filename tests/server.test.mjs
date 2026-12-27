@@ -65,7 +65,7 @@ test('no key reports local mode and never fabricates a service response', async 
   const status = await get('/api/status');
   assert.equal(status.headers.get('cache-control'), 'no-store');
   assert.deepEqual(await status.json(), {
-    live: false, products: ['Saaras', 'Sarvam 105B', 'Sarvam Prism', 'Mayura', 'Bulbul'],
+    live: false, products: ['Saaras', 'Sarvam 105B', 'Sarvam Prism', 'Mayura', 'Bulbul', 'Dictate'],
   });
   assert.equal((await send('coach', predict)).status, 503);
   assert.equal(calls.length, 0);
@@ -282,4 +282,33 @@ test('a spoken rail refers to the current board and a missing probe never runs a
     const result=await (await send('coach',sample)).json();
     assert.equal(result.expected,expected);
   }
+});
+
+test('Dictate cleans a recorded lab note and returns editable raw words on degradation', async t => {
+  const raw = 'Um, C read five volts.';
+  const cleaned = 'C read 5 V.';
+  let degraded = null;
+  const { send, calls } = await rig(t, () => ({
+    transcript: raw, text: cleaned, language_code: 'en-IN', degraded,
+  }));
+  const sample = wav();
+  const cleanReply = await send('dictate', sample);
+  assert.equal(cleanReply.status, 200);
+  assert.deepEqual(await cleanReply.json(), {
+    transcript: cleaned, raw, degraded: false, language: 'en-IN',
+  });
+  const [{ path, body, request }] = calls;
+  assert.equal(path, '/v2/dictate');
+  assert.equal(request.headers['api-subscription-key'], key);
+  assert.equal(body.get('model'), 'dictate-v1');
+  assert.equal(body.get('mode'), 'codemix');
+  assert.equal(JSON.parse(body.get('style')).preset, 'clean');
+  assert.deepEqual(Buffer.from(await body.get('file').arrayBuffer()), sample);
+
+  degraded = 'timeout';
+  assert.deepEqual(await (await send('dictate', sample)).json(), {
+    transcript: raw, raw, degraded: true, language: 'en-IN',
+  });
+  assert.equal((await send('dictate', Buffer.from('WAVE'))).status, 400);
+  assert.equal(calls.length, 2);
 });

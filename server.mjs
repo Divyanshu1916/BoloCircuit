@@ -14,7 +14,7 @@ const mime = new Map(Object.entries({
   '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf',
   '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg',
 }));
-const routes = new Map(['transcribe', 'speak', 'translate', 'secondExplanation', 'coach'].map(name => ['/api/' + name, name]));
+const routes = new Map(['transcribe', 'dictate', 'speak', 'translate', 'secondExplanation', 'coach'].map(name => ['/api/' + name, name]));
 const maxWav = 44 + 25 * 16000 * 2;
 
 class HttpError extends Error {
@@ -94,7 +94,7 @@ const validText = (value, limit) => typeof value === 'string' && value.isWellFor
   value.trim().length > 0 && value.length <= limit && !/[\x00-\x08\x0B\x0C\x0E-\x1F]/.test(value);
 
 async function parseInput(req, route) {
-  if (route === 'transcribe') return checkWave(await readBody(req, 'audio/wav', maxWav));
+  if (route === 'transcribe' || route === 'dictate') return checkWave(await readBody(req, 'audio/wav', maxWav));
   const raw = await readBody(req, 'application/json', 12_288);
   let input;
   try {

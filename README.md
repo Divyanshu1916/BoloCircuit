@@ -94,3 +94,9 @@ Developed with AI assistance for research, implementation and testing. All measu
 After repairing the board, type an explanation citing a meter reading. In connected mode, select **Get a second explanation · Gemma 4**. This sends the note, language and circuit readings through the server to Gemma 4. The response appears separately from the student's note. Closing it returns to the original note.
 
 Provider-boundary tests use mocked replies. A live API call through the public Render deployment returned a Gemma 4 explanation using the guided lab’s 5 V reading and 9.09 mA result. The browser walkthrough also returned a Gemma 4 reply and recorded Token Factory under successful Sarvam calls in the lab book. Video capture is pending. The button makes one request with a 220-output-token limit. [Token Factory pricing](https://docs.sarvam.ai/api/token-factory)
+
+### Dictate a lab-book note
+
+After the repair, open **Speak or get feedback**, record your explanation, and review the editable draft before keeping it. The app shows the raw transcript when it differs. If cleanup is unavailable, the raw words remain editable. If the microphone or request fails, you can type the note.
+
+Render sends each recording to Sarvam once using its server-side key. The recording limit is 22 seconds in the browser. At the published pay-as-you-go rate of ₹0.50 per minute, a full recording costs about ₹0.18. Browser verification is pending. [Dictate pricing](https://docs.sarvam.ai/api/getting-started/pricing)
