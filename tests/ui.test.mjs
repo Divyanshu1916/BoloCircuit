@@ -22,7 +22,7 @@ test('browser scripts parse and the server key is not referenced in public asset
   const read=file=>readFile(new URL('../public/'+file,import.meta.url),'utf8');
   const html=await read('index.html');
   const scripts=Array.from(html.matchAll(/script defer src="\.\/([^"]+)"/g),m=>m[1]);
-  assert.equal(scripts.length,5);
+  assert.equal(scripts.length,6);
   for(const file of scripts){
     const code=await read(file);
     assert.doesNotMatch(code,/SARVAM_API_KEY|api-subscription-key|api\.sarvam\.ai/);

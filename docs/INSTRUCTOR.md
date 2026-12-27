@@ -1,6 +1,6 @@
 # Instructor follow-ups
 
-These two optional tools run on an instructor’s computer. Both start in local preview mode. The public workbench does not start either tool. **Live sessions need separate access and can incur charges.** The automated tests use simulated SDK and CLI responses. No live Voice Agents or Cowork session has been verified.
+These optional tools run on an instructor’s computer and start in local preview mode. The hosted spoken viva has its own [Voice Agents integration](../README.md#optional-spoken-viva-with-sarvam-voice-agents). The Cowork CLI needs workspace access and has been tested with simulated replies.
 
 ## Rehearse without an account
 
@@ -38,7 +38,9 @@ The [SDK](https://pypi.org/project/sarvam-conv-ai-sdk/) receives the three previ
 
 ## Plan a follow-up exercise with Cowork
 
-Use a dedicated, pre-existing [Indus Cowork](https://www.sarvam.ai/indus-cowork) tutor that you can access. Availability is restricted. Configure it to answer only in text, with no connected apps, tools, triggers or external actions. The [official command reference](https://docs.sarvam.ai/managed-agents/cli/commands) allows the run command for visible Cowork agents. The script cannot verify the product type from the agent ID alone. Confirm the ID in Cowork before sending. A generic Managed Agent does not demonstrate Cowork use.
+For the browser workflow, open **Lab book → Prepare a Cowork study plan**. Review the counts and copy the request. Open Indus Cowork, select your dedicated study coach and paste the request. The browser builds the request locally and shares it only when you submit it in Cowork. Do not paste the full lab-book export.
+
+For the CLI workflow, use a dedicated, pre-existing [Indus Cowork](https://www.sarvam.ai/indus-cowork) tutor that you can access. Availability is restricted. Configure it to answer only in text, with no connected apps, tools, triggers or external actions. The [official command reference](https://docs.sarvam.ai/managed-agents/cli/commands) allows the run command for visible Cowork agents. The script uses the agent ID that you verify in Cowork. Confirm the ID in Cowork before sending. A generic Managed Agent does not demonstrate Cowork use.
 
 Install the [official Sarvam CLI](https://docs.sarvam.ai/managed-agents/cli/install) with Node.js 18 or later. In a terminal without an existing `SARVAM_API_KEY` override, run the following.
 
@@ -57,4 +59,10 @@ A typical two-board preview reports one successful first repair out of two (50%)
 python tools/cowork_review.py "../BoloCircuit-lab-book.json" --send
 ```
 
-Only the fixed lesson request and the computed counts and percentage are sent as message text. The command passes the request over standard input to `sarvam agents run <agent-id> -`. It does not attach the file, pass the notes, create agents or change agent settings. It displays the final teaching suggestion from the [completion event](https://docs.sarvam.ai/managed-agents/features/streaming-and-events). Check the proposed exercise against the circuit model. The CLI timeout is 75 seconds. If no reply is confirmed, check the remote session before retrying to avoid duplicate charges.
+Only the fixed lesson request and the computed counts and percentage are sent as message text. The command passes the request over standard input to `sarvam agents run <agent-id> -`. It does not attach the file, pass the notes, create agents or change agent settings. It displays the final teaching suggestion from the [completion event](https://docs.sarvam.ai/managed-agents/features/streaming-and-events). Review the returned 10-minute plan against the circuit model. The CLI timeout is 75 seconds. If no reply is confirmed, check the remote session before retrying to avoid duplicate charges.
+
+### Cowork study-coach instructions
+
+> Build a 10-minute electronics practice plan from the aggregate prediction and first-repair counts I give you. Use only the simulated BoloCircuit lab. Ask the learner to predict, measure, and explain a disagreement. Never infer ability from a small number of boards. Keep the output in chat and use no tools, connected apps, schedules, or other external actions.
+
+Use a workspace with Cowork access. Sarvam publishes [workspace plan prices](https://www.sarvam.ai/indus-cowork/plans). Check your workspace allocation or hackathon access before running the agent.

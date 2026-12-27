@@ -227,8 +227,36 @@
       ${r.explanation?`<p><b>Explanation</b> ${safe(r.explanation)}</p>`:''}
       <p class="sub">${why(r.fault)}</p>
       ${r.products?.length?line('Sarvam calls succeeded',r.products.join(', ')):''}</details>`).join('');
-    show('Lab book',records.length?`<p>Up to 20 recent repairs on this device. Notes are included in the download.</p>${action('export',icon('download')+' Export lab book','soft')}${entries}${action('clear','Clear saved entries','plain')}`:
+    show('Lab book',records.length?`<p>Up to 20 recent repairs on this device. Notes are included in the download.</p>${action('export',icon('download')+' Export lab book','soft')}${globalThis.StudyPlan?action('studyPlan','Prepare a Cowork study plan','soft'):''}${entries}${action('clear','Clear saved entries','plain')}`:
       `<p>Your first entry will appear here after you repair a circuit and finish the explanation step.</p>${action('close','Back to the lab')}`);
+  }
+  function studyPlan(){
+    const summary=StudyPlan.summarize(records);
+    if(!summary.solved_boards){
+      show('Study plan','<p>Save a completed repair first so the plan can use your practice counts.</p>'+action('book','Back to lab book'));
+      return;
+    }
+    const probeCounts=names.map(point=>{
+      const {correct,predictions}=summary.probes[point];
+      return line('Point '+point,predictions?correct+' of '+predictions+' correct':'Untested');
+    }).join('');
+    show('Plan your next practice',`<p>Review your counts, then copy the request into your Cowork workspace. The request includes counts only. Your lab notes, dates and recordings stay here.</p>
+      <div class="comparison">${line('Solved boards',summary.solved_boards)}${line('Fixed on first try',summary.first_fix_count)}${probeCounts}</div>
+      <textarea id="studyPlanRequest" rows="6" readonly aria-label="Cowork study-plan request">${safe(StudyPlan.request(summary))}</textarea>
+      <p id="studyPlanStatus" class="sub" role="status"></p>
+      <div class="push">${action('copyStudyPlan','Copy Cowork request','primary')}
+      <a href="https://indus.sarvam.ai/indus" target="_blank" rel="noopener noreferrer">Open Indus Cowork</a>
+      ${action('book','Back to lab book','plain')}</div>`);
+  }
+  async function copyStudyPlan(){
+    const box=$('#studyPlanRequest'), status=$('#studyPlanStatus');
+    try {
+      await navigator.clipboard.writeText(box.value);
+      status.textContent='Copied. Paste the request into your Cowork study coach.';
+    } catch {
+      box.focus();box.select();
+      status.textContent='Copy the selected text, then paste it into Cowork.';
+    }
   }
   function settings(){
     show('Connection & privacy',`<h3>${live?'Sarvam configured':'Local practice'}</h3><p>${live?'A server key is configured. A successful model response confirms access.':'Practice with a local circuit model and built-in prompts in 11 languages. The speaker uses a local device voice when available. AI coaching and speech input need a server configured with a Sarvam key.'}</p>
@@ -511,6 +539,8 @@
       case 'listenFeedback':speak(true);break;
       case 'save':storeCase(true);break;
       case 'summary':storeCase(false);break;
+      case 'studyPlan':studyPlan();break;
+      case 'copyStudyPlan':copyStudyPlan();break;
       case 'export':{
         const href=URL.createObjectURL(new Blob([JSON.stringify(records,null,2)],{type:'application/json'}));
         const a=document.createElement('a');a.href=href;a.download='BoloCircuit-lab-book.json';a.click();setTimeout(()=>URL.revokeObjectURL(href),5000);break;

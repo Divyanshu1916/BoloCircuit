@@ -117,7 +117,7 @@ def prompt(boards):
         "As a BoloCircuit lab instructor, use these aggregate simulated measurements only. "
         "The circuit goes from supply through A, jumper, B, resistor, C and LED to ground. "
         "Compare correct predictions against attempts at each tested probe. Ignore untested probes. "
-        "Quote the first-fix percentage and give one short practice exercise targeting a weak point. "
+        "Quote the first-fix percentage and make a 10-minute plan around a weak point. Give three steps: predict, measure, and explain the result. "
         "These are solved boards, not a student count. Avoid ability claims and external actions.\n"
         + json.dumps(summary(boards), sort_keys=True)
     )

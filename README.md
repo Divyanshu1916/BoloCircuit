@@ -63,7 +63,7 @@ One board supports 4 causes × 4 source settings × 4 resistance values. These a
 | Document AI | Reads a worksheet image into a draft the learner can review and edit. | Public API test and browser worksheet preview. |
 | Voice Agents | Runs a short spoken viva after the guided reversed-LED repair. | Sarvam test panel and project-owner confirmation of a completed public BoloCircuit call. |
 
-The [Content Studio recap workflow](docs/DUBBING.md) prepares a preset-voice Hindi edition of the 15-second field-guide clip. The English recap is available in the field guide while the Hindi export awaits a live run. Cowork is pending. [Validation notes](docs/VALIDATION.md)
+The [Content Studio recap workflow](docs/DUBBING.md) prepares a preset-voice Hindi edition of the 15-second field-guide clip. The English recap is available in the field guide while the Hindi export awaits a live run. **Lab book → Prepare a Cowork study plan** creates an aggregate-only request for a Cowork study coach. The [browser and CLI instructions](docs/INSTRUCTOR.md#plan-a-follow-up-exercise-with-cowork) describe how to use it. A live Cowork plan still needs verification. [Validation notes](docs/VALIDATION.md)
 
 The model sees rated board values and only measurements already taken. The hidden fault stays out of the coaching payload. Structured answers have a fixed vocabulary, and the learner confirms proposed actions. Voltage, current and fault elimination come from deterministic code. A missing API response cannot change the circuit.
 
