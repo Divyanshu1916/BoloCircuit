@@ -1,6 +1,6 @@
 # Instructor follow-ups
 
-These optional tools run on an instructor’s computer and start in local preview mode. The hosted spoken viva has its own [Voice Agents integration](../README.md#optional-spoken-viva-with-sarvam-voice-agents). The Cowork CLI needs workspace access and has been tested with simulated replies.
+These optional tools run on an instructor’s computer and start in local preview mode. The hosted spoken viva has its own [Voice Agents integration](../README.md#optional-spoken-viva-with-sarvam-voice-agents). The Cowork CLI needs workspace access and has been tested with simulated replies. The browser handoff was exercised with sample counts in the native Cowork Playground.
 
 ## Rehearse without an account
 
@@ -38,7 +38,7 @@ The [SDK](https://pypi.org/project/sarvam-conv-ai-sdk/) receives the three previ
 
 ## Plan a follow-up exercise with Cowork
 
-For the browser workflow, open **Lab book → Prepare a Cowork study plan**. Review the counts and copy the request. Open Indus Cowork, select your dedicated study coach and paste the request. The browser builds the request locally and shares it only when you submit it in Cowork. Do not paste the full lab-book export.
+For the browser workflow, open **Lab book → Prepare a Cowork study plan**. Review the counts and copy the request. Open Indus Cowork, select **BoloCircuit Study Coach** if you have access to it, or create your own using the instructions below. Paste the request into the coach. The browser builds the request locally and shares it only when you submit it in Cowork. Do not paste the full lab-book export.
 
 For the CLI workflow, use a dedicated, pre-existing [Indus Cowork](https://www.sarvam.ai/indus-cowork) tutor that you can access. Availability is restricted. Configure it to answer only in text, with no connected apps, tools, triggers or external actions. The [official command reference](https://docs.sarvam.ai/managed-agents/cli/commands) allows the run command for visible Cowork agents. The script uses the agent ID that you verify in Cowork. Confirm the ID in Cowork before sending. A generic Managed Agent does not demonstrate Cowork use.
 

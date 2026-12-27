@@ -8,7 +8,7 @@ Sarvam Year-End Hackathon 2026 · Learn a New Skill · Divyanshu Kumar, DIT Univ
 
 ## Try the judge walkthrough
 
-The video combines the guided simulator walkthrough, a live Gemma 4 reply and the blind challenge. The public lab supports the nine integrations listed below. Typed notes and the virtual meter remain available in local practice.
+The video combines the guided simulator walkthrough, a live Gemma 4 reply and the blind challenge. BoloCircuit uses eleven Sarvam products across the public lab and the two companion workflows below. Typed notes and the virtual meter remain available in local practice.
 
 1. Open the public lab. The free Render instance may take a minute to wake.
 2. Keep the default **Guided lab** board. Select **हिन्दी** and, when available, open **Speak or type your idea**. Record or type: “मुझे लगता है कि जंपर ढीला है। मैं पॉइंट बी मापना चाहता हूँ। वहाँ शून्य वोल्ट होना चाहिए।” Review and correct the transcript or suggested controls before measuring.
@@ -62,8 +62,10 @@ One board supports 4 causes × 4 source settings × 4 resistance values. These a
 | Dictate | Cleans a spoken lab note and offers the raw transcript for comparison. | Public microphone test and saved lab-book entry. |
 | Document AI | Reads a worksheet image into a draft the learner can review and edit. | Public API test and browser worksheet preview. |
 | Voice Agents | Runs a short spoken viva after the guided reversed-LED repair. | Sarvam test panel and project-owner confirmation of a completed public BoloCircuit call. |
+| Content Studio | Dubs the 15-second field-guide recap in Hindi with the Ishita preset voice. | Native Studio job completed and MP4 export downloaded. The free watermarked export is available in Studio. [Workflow](docs/DUBBING.md) |
+| Cowork | Turns aggregate lab-book counts into a 10-minute practice plan. Open **Lab book → Prepare a Cowork study plan** to copy the request into the private Study Coach. | Native Cowork playground test with sample counts. [Instructor workflow](docs/INSTRUCTOR.md#plan-a-follow-up-exercise-with-cowork) |
 
-The [Content Studio recap workflow](docs/DUBBING.md) prepares a preset-voice Hindi edition of the 15-second field-guide clip. The English recap is available in the field guide while the Hindi export awaits a live run. **Lab book → Prepare a Cowork study plan** creates an aggregate-only request for a Cowork study coach. The [browser and CLI instructions](docs/INSTRUCTOR.md#plan-a-follow-up-exercise-with-cowork) describe how to use it. A live Cowork plan still needs verification. [Validation notes](docs/VALIDATION.md)
+[Validation notes](docs/VALIDATION.md)
 
 The model sees rated board values and only measurements already taken. The hidden fault stays out of the coaching payload. Structured answers have a fixed vocabulary, and the learner confirms proposed actions. Voltage, current and fault elimination come from deterministic code. A missing API response cannot change the circuit.
 

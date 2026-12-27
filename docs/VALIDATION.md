@@ -24,6 +24,8 @@ With your private server key set, run `npm run smoke:live`. This optional test m
 
 The original five models (Saaras, Sarvam 105B, Mayura, Bulbul and Sarvam Prism) returned live responses in the model smoke test. The public browser confirmed the Gemma 4 second explanation, microphone dictation and worksheet preview. The project owner reported completing the spoken viva from BoloCircuit after testing the agent in Sarvam’s dashboard. These are functional checks with sample inputs. The hosted demo video shows the simulator and the live Gemma 4 step.
 
+Content Studio completed a live Hindi dub of the 15-second field-guide recap with a single Ishita preset voice. The downloaded MP4 decoded successfully and is available in the project owner’s Content Studio dashboard. A live Cowork Playground test sent sample aggregate counts for two solved boards. The private Study Coach identified B as the weakest tested probe (1 of 2) and treated A as untested. After refining the coach’s instructions, the retest measured B and C before recommending Flip LED for the guided board. See the [instructor workflow](INSTRUCTOR.md#plan-a-follow-up-exercise-with-cowork) for the handoff.
+
 To verify the hosted build, open `/api/status` for configured capabilities, then `/demo.html` to play or seek in the MP4. The status route does not spend credits or place a call.
 
 ## Pilot with classmates
