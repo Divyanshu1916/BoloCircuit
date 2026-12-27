@@ -1,4 +1,6 @@
 import { createServer } from 'node:http';
+import { createReadStream } from 'node:fs';
+import { pipeline } from 'node:stream/promises';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { extname, isAbsolute, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -15,6 +17,7 @@ const mime = new Map(Object.entries({
   '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.avif': 'image/avif',
   '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf',
+  '.mp4': 'video/mp4',
   '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg',
 }));
 const routes = new Map(['transcribe', 'dictate', 'speak', 'translate', 'secondExplanation', 'coach', 'worksheet'].map(name => ['/api/' + name, name]));
@@ -42,10 +45,34 @@ async function serveStatic(req, res, path) {
   const target = await realpath(resolve(publicDir, file)).catch(() => null);
   if (!target) throw missing;
   const local = relative(publicDir, target);
-  if (isAbsolute(local) || local.startsWith('..') || !(await stat(target)).isFile()) throw missing;
+  if (isAbsolute(local) || local.startsWith('..')) throw missing;
+  const info = await stat(target);
+  if (!info.isFile()) throw missing;
+  if (type === 'video/mp4') return serveVideo(req, res, target, info.size);
   const data = await readFile(target);
   res.writeHead(200, { 'content-type': type, 'content-length': data.length, 'cache-control': 'no-cache' });
   res.end(req.method === 'HEAD' ? undefined : data);
+}
+
+async function serveVideo(req, res, file, size) {
+  const headers = { 'content-type': 'video/mp4', 'content-length': size,
+    'cache-control': 'no-cache', 'accept-ranges': 'bytes' };
+  let start = 0, end = size - 1, status = 200;
+  const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range ?? '');
+  if (req.method === 'GET' && range && (range[1] || range[2])) {
+    start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+    end = range[1] && range[2] ? Math.min(end, Number(range[2])) : end;
+    if (start > end || start >= size) {
+      res.writeHead(416, { ...headers, 'content-length': 0, 'content-range': 'bytes */' + size });
+      return res.end();
+    }
+    status = 206;
+    headers['content-length'] = end - start + 1;
+    headers['content-range'] = `bytes ${start}-${end}/${size}`;
+  }
+  res.writeHead(status, headers);
+  if (req.method === 'HEAD' || !size) return res.end();
+  await pipeline(createReadStream(file, { start, end }), res);
 }
 
 function checkOrigin(headers) {
@@ -195,7 +222,7 @@ export function createBoloCircuitServer({
         throw new HttpError(400, 'Invalid path.');
       }
       if (path === '/api/status' && req.method === 'GET') {
-        return json(res, 200, { live: Boolean(key) && budget.available(), products: [...products, 'Document AI'],
+        return json(res, 200, { live: Boolean(key) && budget.available(), products: [...products, 'Token Factory', 'Document AI', ...(createVoiceSession ? ['Voice Agents'] : [])],
           ...(createVoiceSession ? { voiceViva: true } : {}) });
       }
       if (path === voiceSessionPath && createVoiceSession) {

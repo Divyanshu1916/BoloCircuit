@@ -4,11 +4,11 @@
 
 Sarvam Year-End Hackathon 2026 · Learn a New Skill · Divyanshu Kumar, DIT University
 
-[Open the public lab](https://bolocircuit-sarvam-lab.onrender.com) · [Download the narrated local walkthrough](https://raw.githubusercontent.com/Divyanshu1916/BoloCircuit/main/public/BoloCircuit-Demo-Voiceover.mp4) · [75-second recording guide](docs/JUDGE-DEMO.md)
+[Open the public lab](https://bolocircuit-sarvam-lab.onrender.com) · [Watch the 75-second demo](https://bolocircuit-sarvam-lab.onrender.com/demo.html) · [Download the MP4](https://raw.githubusercontent.com/Divyanshu1916/BoloCircuit/main/public/BoloCircuit-Demo-Narrated.mp4) · [75-second recording guide](docs/JUDGE-DEMO.md)
 
 ## Try the judge walkthrough
 
-On 27 December, the public deployment loaded in **Local practice** mode. The circuit walkthrough is available there. Live coaching and recording require a configured Sarvam key on Render. The narrated download shows the local simulator walkthrough.
+The video combines the guided simulator walkthrough, a live Gemma 4 reply and the blind challenge. The public lab supports the nine integrations listed below. Typed notes and the virtual meter remain available in local practice.
 
 1. Open the public lab. The free Render instance may take a minute to wake.
 2. Keep the default **Guided lab** board. Select **हिन्दी** and, when available, open **Speak or type your idea**. Record or type: “मुझे लगता है कि जंपर ढीला है। मैं पॉइंट बी मापना चाहता हूँ। वहाँ शून्य वोल्ट होना चाहिए।” Review and correct the transcript or suggested controls before measuring.
@@ -51,13 +51,19 @@ One board supports 4 causes × 4 source settings × 4 resistance values. These a
 
 ## Why use Sarvam?
 
-| Product | Role in the interaction |
-| --- | --- |
-| Saaras v4 | Turns a short code-mixed spoken prediction into editable text, with circuit terminology as key terms. |
-| Sarvam 105B | Maps the learner’s claim to a fault hypothesis, proposed probe and predicted voltage. Chooses a follow-up question from valid options for this state. |
-| Mayura | Translates the new coaching question to the requested Indian language. Static prompts stay available if translation fails. |
-| Bulbul v3 | Reads a prompt or a follow-up aloud when the learner requests it. |
-| Sarvam Prism | Independently estimates whether a final explanation cites measured evidence. The score can be absent and never determines a grade or a repair. |
+| Product | Role in the interaction | Live evidence |
+| --- | --- | --- |
+| Saaras v4 | Turns a short code-mixed spoken prediction into editable text, with circuit terminology as key terms. | Live provider smoke test. |
+| Sarvam 105B | Maps the learner’s claim to a fault hypothesis, proposed probe and predicted voltage. Chooses a follow-up question from valid options for this state. | Live provider smoke test. |
+| Mayura | Translates the new coaching question to the requested Indian language. Static prompts stay available if translation fails. | Live provider smoke test. |
+| Bulbul v3 | Reads a prompt or a follow-up aloud when the learner requests it. | Live provider smoke test. |
+| Sarvam Prism | Independently estimates whether a final explanation cites measured evidence. The score can be absent and never determines a grade or a repair. | Live provider smoke test. |
+| Token Factory (Gemma 4) | Offers a second explanation based on the learner’s note and measured values. | Public API response and browser walkthrough. |
+| Dictate | Cleans a spoken lab note and offers the raw transcript for comparison. | Public microphone test and saved lab-book entry. |
+| Document AI | Reads a worksheet image into a draft the learner can review and edit. | Public API test and browser worksheet preview. |
+| Voice Agents | Runs a short spoken viva after the guided reversed-LED repair. | Sarvam test panel and project-owner confirmation of a completed public BoloCircuit call. |
+
+Content Studio and Cowork are pending. See [validation notes](docs/VALIDATION.md) for what each test covered.
 
 The model sees rated board values and only measurements already taken. The hidden fault stays out of the coaching payload. Structured answers have a fixed vocabulary, and the learner confirms proposed actions. Voltage, current and fault elimination come from deterministic code. A missing API response cannot change the circuit.
 
@@ -82,7 +88,7 @@ This educational DC model assumes ideal wiring, one failure, weak pull-downs and
 - `public/engine.js` holds the deterministic model. `public/board.js` draws the board, probe and meter with SVG.
 - `public/app.js` handles the experiment, language switch, lab book and coaching controls. `public/speech.js` handles audio conversion, playback and network requests.
 - `public/languages.js` contains 22 strings for each of 11 locales. `public/fonts` contains the bundled font subsets and SIL Open Font Licenses.
-- `server.mjs` serves only public assets and a small same-origin API. `sarvam.mjs` is the only provider adapter.
+- `server.mjs` serves only public assets and a small same-origin API. `sarvam.mjs`, `worksheet.mjs` and `voice-agent.mjs` hold the provider adapters.
 - `tests/` and `tools/live-check.mjs` cover local correctness and optional provider checks respectively.
 
 Developed with AI assistance for research, implementation and testing. All measurements shown are simulated. No student outcomes are claimed.
@@ -93,7 +99,7 @@ Developed with AI assistance for research, implementation and testing. All measu
 
 After repairing the board, type an explanation citing a meter reading. In connected mode, select **Get a second explanation · Gemma 4**. This sends the note, language and circuit readings through the server to Gemma 4. The response appears separately from the student's note. Closing it returns to the original note.
 
-Provider-boundary tests use mocked replies. A live API call through the public Render deployment returned a Gemma 4 explanation using the guided lab’s 5 V reading and 9.09 mA result. The browser walkthrough also returned a Gemma 4 reply and recorded Token Factory under successful Sarvam calls in the lab book. The live Gemma 4 recording was captured. The README’s video link above still points to the earlier local walkthrough. The button makes one request with a 220-output-token limit. [Token Factory pricing](https://docs.sarvam.ai/api/token-factory)
+Provider-boundary tests use mocked replies. A live API call through the public Render deployment returned a Gemma 4 explanation using the guided lab’s 5 V reading and 9.09 mA result. The browser walkthrough also returned a Gemma 4 reply and recorded Token Factory under successful Sarvam calls in the lab book. The 75-second demo includes the live Gemma 4 reply. The button makes one request with a 220-output-token limit. [Token Factory pricing](https://docs.sarvam.ai/api/token-factory)
 
 ### Dictate a lab-book note
 

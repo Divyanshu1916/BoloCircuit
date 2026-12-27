@@ -1,7 +1,7 @@
 import { createSarvam, languages, products, ProviderError } from './sarvam.mjs';
 import { readWorksheet, WORKSHEET_CALLS } from './worksheet.mjs';
 
-const routes = new Map(['transcribe', 'speak', 'translate', 'secondExplanation', 'coach', 'dictate', 'viva', 'worksheet'].map(name => ['/api/' + name, name]));
+const routes = new Map(['transcribe', 'speak', 'translate', 'secondExplanation', 'coach', 'dictate', 'worksheet'].map(name => ['/api/' + name, name]));
 const maxWav = 44 + 25 * 16000 * 2;
 
 export class HttpError extends Error {
@@ -85,7 +85,7 @@ async function parseInput(req, route) {
   } catch {
     throw new HttpError(400, 'Malformed JSON.');
   }
-  const coach = route === 'secondExplanation' || route === 'coach' || route === 'viva';
+  const coach = route === 'secondExplanation' || route === 'coach';
   if (!fields(input, coach ? ['text', 'lang', 'stage', 'context'] : ['text', 'lang']) ||
       !validText(input.text, 600) || !languages.includes(input.lang)) {
     throw new HttpError(400, 'Provide 1–600 characters and a supported language.');
@@ -100,13 +100,6 @@ async function parseInput(req, route) {
       (c.repair != null && (stage !== 'explain' || !validText(c.repair, 100))) ||
       (c.current != null && (stage !== 'explain' || !inRange(c.current, 0, 24_000)))) {
     throw new HttpError(400, 'Invalid stage, circuit values or measurements.');
-  }
-  if (route === 'viva' && (stage !== 'explain' || c.current == null || !c.repair ||
-      !Object.keys(c.readings).length || c.supply <= 2)) {
-    throw new HttpError(400, 'A viva needs measurements and a completed repair.');
-  }
-  if (route === 'secondExplanation' && (stage !== 'explain' || !c.repair || c.current == null || !Object.keys(c.readings).length)) {
-    throw new HttpError(400, 'Repair the board and take a reading first.');
   }
   return input;
 }
@@ -160,7 +153,7 @@ export function createLabApi({
   let active = 0;
   return async function handle(path, req, signal) {
     if (path === '/api/status' && req.method === 'GET') {
-      return { live: Boolean(key) && budget.available(), products: [...products, 'Document AI'] };
+      return { live: Boolean(key) && budget.available(), products: [...products, 'Token Factory', 'Document AI'] };
     }
     const route = routes.get(path);
     if (!route) throw new HttpError(path === '/api/status' ? 405 : 404, 'Unknown API request.');

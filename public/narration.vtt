@@ -3,10 +3,10 @@ WEBVTT
 00:00:00.220 --> 00:00:02.970
 Let's find the fault in BoloCircuit.
 
-00:00:03.200 --> 00:00:07.650
-I'll choose Hindi. I think the jumper is loose.
+00:00:03.200 --> 00:00:05.000
+I'll choose Hindi.
 
-00:00:08.070 --> 00:00:11.720
+00:00:08.300 --> 00:00:11.720
 If I'm right, point B should read zero volts.
 
 00:00:12.040 --> 00:00:15.230
@@ -32,12 +32,23 @@ It lights up! C drops to two volts.
 I'll save my readings and explain
 why the fix worked.
 
-00:00:34.300 --> 00:00:36.290
+00:00:38.650 --> 00:00:43.400
+On the live app, point C reads five volts while the LED is dark.
+
+00:00:44.650 --> 00:00:51.360
+Flipping the LED restores the current.
+I type my explanation and ask Gemma Four for a second one.
+
+00:00:53.000 --> 00:00:59.450
+Gemma Four cites the five volt reading
+and the restored current of nine point zero nine milliamps.
+
+00:00:59.900 --> 00:01:01.890
 Now, a new board without hints.
 
-00:00:36.480 --> 00:00:40.140
+00:01:02.080 --> 00:01:05.740
 B reads three point six volts,
 but C reads zero.
 
-00:00:40.340 --> 00:00:44.320
+00:01:05.940 --> 00:01:09.920
 I replace the resistor, and the light comes back on.

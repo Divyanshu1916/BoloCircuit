@@ -4,7 +4,7 @@ Run `npm start` on Node 22.13 or newer. The server serves `public/` and same-ori
 
 ## Browser contract
 
-`GET /api/status` returns `{live, products}`. The flag reports a configured key and remaining local call budget. It does not test the key or the provider. Other endpoints accept POST. All responses are JSON. Send `Content-Type: application/json` except for audio.
+`GET /api/status` returns `{live, products}` and includes `voiceViva: true` when the spoken-viva settings are present. These describe configuration and available routes. They do not test provider access. The JSON, audio and image routes below accept POST.
 
 | Path | Body | Result |
 | --- | --- | --- |
@@ -12,6 +12,11 @@ Run `npm start` on Node 22.13 or newer. The server serves `public/` and same-ori
 | `/api/coach` | `{text, lang, stage, context}` | `{hypothesis, probe, expected, feedback, evidence}` |
 | `/api/translate` | `{text, lang}` with English input | `{text}` in the selected language. English passes through locally. |
 | `/api/speak` | `{text, lang}` | `{audio}` with base64 WAV data |
+| `/api/secondExplanation` | `{text, lang, stage: "explain", context}` with at least one reading, the repair and restored current | `{text}` from Gemma 4 |
+| `/api/dictate` | Same WAV format as `/api/transcribe` | `{transcript, raw, degraded, language}` |
+| `/api/worksheet` | Raw `image/png` or `image/jpeg`, up to 1 MiB, plus the `X-Practice-Language` header | `{text}` extracted by Document AI |
+
+The Voice Agents SDK uses the dedicated same-origin session GET route in `voice-agent.mjs`. Render uses server-side configuration to request a signed URL for BoloCircuit Viva v3. The browser starts the session only after the learner chooses **Start call**.
 
 Text accepts 1–600 characters. Locales are `en-IN`, `hi-IN`, `bn-IN`, `ta-IN`, `te-IN`, `gu-IN`, `kn-IN`, `ml-IN`, `mr-IN`, `pa-IN` and `od-IN`.
 

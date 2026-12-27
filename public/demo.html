@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BoloCircuit · 45-second walkthrough</title>
+<title>BoloCircuit · 75-second walkthrough</title>
 <meta name="description" content="See how a wrong prediction and two meter readings help diagnose a dark LED. A narrated BoloCircuit walkthrough.">
 <link rel="icon" href="./icon.svg">
 <style>
@@ -14,19 +14,19 @@
 <body>
 <header><a href="./index.html"><img src="./icon.svg" alt="" width="35" height="35">BoloCircuit</a><a href="./resources.html">Sarvam resources</a></header>
 <main>
-<small>Guided lab &nbsp; / &nbsp; 45 seconds</small>
+<small>75 seconds</small>
 <h1>What made the LED go dark?</h1>
-<p>Watch two boards with the same symptom. The first guess is wrong, and the meter shows why.</p>
+<p>Troubleshoot a dark LED, see a live Gemma 4 explanation, then try a blind challenge.</p>
 <video controls playsinline preload="metadata" poster="./workbench.jpg" aria-label="BoloCircuit demonstration with English narration and on-screen text">
-<source src="./BoloCircuit-Demo-Voiceover.mp4" type="video/mp4">
+<source src="./BoloCircuit-Demo-Narrated.mp4" type="video/mp4">
 <track label="English narration" kind="captions" src="./narration.vtt" srclang="en">
-<a href="./BoloCircuit-Demo-Voiceover.mp4">Open the narrated video</a></video>
-<section><a class="cta" href="./index.html">Try the circuit</a><a href="./BoloCircuit-Demo-Voiceover.mp4" download>Download the MP4</a></section>
+<a href="./BoloCircuit-Demo-Narrated.mp4">Open the narrated video</a></video>
+<section><a class="cta" href="./index.html">Try the circuit</a><a href="./BoloCircuit-Demo-Narrated.mp4" download>Download the MP4</a></section>
 <details><summary>Read the walkthrough</summary>
-<p><time>00:00</time>Choose Hindi. A loose jumper would leave B at zero volts. The meter reads 5 V, so the jumper is conducting.</p>
-<p><time>00:15</time>C also reads 5 V. There is no voltage drop across the resistor. Reconnecting the jumper changes nothing. Flip the LED and C drops to 2 V.</p>
-<p><time>00:29</time>Save the readings and explain the repair. On the next board B is at 3.6 V and C is at zero. Replacing the open resistor makes the LED light up.</p>
+<p><time>00:00</time>In the guided walkthrough, a loose jumper would leave B at 0 V. The meter reads 5 V. C also reads 5 V, so the resistor has no voltage drop. Flipping the reversed LED restores current.</p>
+<p><time>00:34</time>On the live app, measure C before repair, flip the LED, and ask Gemma 4 for a second explanation. The reply cites 5 V before repair and 9.09 mA after.</p>
+<p><time>00:59</time>In the blind challenge, B reads 3.6 V and C reads 0 V. Replacing the open resistor restores current.</p>
 </details>
-<p>This recording shows local practice with a narrated walkthrough. The speech and coaching APIs require a configured server.</p>
+<p>The video shows the guided and blind labs and a live Token Factory call. Try Dictate, Document AI and the spoken viva in the public lab.</p>
 </main>
 </body></html>

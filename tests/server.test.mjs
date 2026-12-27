@@ -65,7 +65,7 @@ test('no key reports local mode and never fabricates a service response', async 
   const status = await get('/api/status');
   assert.equal(status.headers.get('cache-control'), 'no-store');
   assert.deepEqual(await status.json(), {
-    live: false, products: ['Saaras', 'Sarvam 105B', 'Sarvam Prism', 'Mayura', 'Bulbul', 'Dictate', 'Document AI'],
+    live: false, products: ['Saaras', 'Sarvam 105B', 'Sarvam Prism', 'Mayura', 'Bulbul', 'Dictate', 'Token Factory', 'Document AI'],
   });
   assert.equal((await send('coach', predict)).status, 503);
   assert.equal(calls.length, 0);
@@ -329,4 +329,26 @@ test('spoken viva uses only the configured agent and enforces its own session al
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, 'https://apps.sarvam.ai/api/app-runtime/orgs/org-1/workspaces/work-2/apps/app-3/url?interaction_type=call&version=3');
   assert.equal(calls[0].request.headers['X-API-Key'], voiceAgent.key);
+});
+
+test('the demo MP4 supports metadata, byte ranges and a full download', async t => {
+  const { get } = await rig(t);
+  const url = (await get('/api/status')).url.replace('/api/status', '/BoloCircuit-Demo-Narrated.mp4');
+  const metadata = await fetch(url, { method: 'HEAD' });
+  assert.equal(metadata.status, 200);
+  assert.equal(metadata.headers.get('content-type'), 'video/mp4');
+  const size = Number(metadata.headers.get('content-length'));
+  assert.ok(size > 16);
+  const segment = await fetch(url, { headers: { range: 'bytes=0-15' } });
+  assert.equal(segment.status, 206);
+  assert.equal(segment.headers.get('content-range'), 'bytes 0-15/' + size);
+  assert.equal(Buffer.from(await segment.arrayBuffer()).toString('ascii', 4, 8), 'ftyp');
+  const tail = await fetch(url, { headers: { range: 'bytes=-16' } });
+  assert.equal(tail.headers.get('content-range'), 'bytes ' + (size - 16) + '-' + (size - 1) + '/' + size);
+  assert.equal((await tail.arrayBuffer()).byteLength, 16);
+  const invalid = await fetch(url, { headers: { range: 'bytes=' + size + '-' } });
+  assert.equal(invalid.status, 416);
+  const download = await fetch(url);
+  assert.equal(download.status, 200);
+  assert.equal((await download.arrayBuffer()).byteLength, size);
 });

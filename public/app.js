@@ -154,7 +154,7 @@
          (live?action('talk',icon('wave')+' Speak or get feedback','soft'):'')+coachReply()+
          (live?action('secondExplanation','Get a second explanation · Gemma 4','soft'):'')+
          (voiceViva&&s.board.fault==='led'&&!s.blind?action('voiceViva','Start spoken viva','soft'):'')+
-         action('viva',live?'Practise a viva with Gemma 4':'Try a practice viva','link')+
+         action('localViva','Try a practice viva','link')+
          `<div class="push">${action('save',icon('save',18)+' Save to lab book','primary',!s.explanation.trim())}${action('summary','Finish without a note','plain')}</div>`;
     }else{
       const restored=truth();
@@ -232,7 +232,7 @@
   function settings(){
     show('Connection & privacy',`<h3>${live?'Sarvam configured':'Local practice'}</h3><p>${live?'A server key is configured. A successful model response confirms access.':'Practice with a local circuit model and built-in prompts in 11 languages. The speaker uses a local device voice when available. AI coaching and speech input need a server configured with a Sarvam key.'}</p>
     <p><a href="./resources.html#products" target="_blank" rel="noopener">How the Sarvam tools work</a></p>
-    <h3>What leaves the browser?</h3><p>In connected mode, your first recording goes to Saaras. Dictate turns your recorded explanation into a draft. If you choose to read a worksheet, the image goes to Document AI. A live viva sends your explanation and measurements to Gemma 4 via Token Factory. Asking for coaching sends your words and visible measurements to Sarvam 105B. Prism looks for a reference to evidence in your final explanation. Mayura translates the coach’s question. Listening sends the prompt to Bulbul.</p>
+    <h3>What leaves the browser?</h3><p>In connected mode, your first recording goes to Saaras. Dictate turns your recorded explanation into a draft. If you choose to read a worksheet, the image goes to Document AI. A second explanation sends your explanation and readings to Gemma 4 via Token Factory. Starting the spoken viva sends microphone audio to Sarvam Voice Agents. Asking for coaching sends your words and visible measurements to Sarvam 105B. Prism looks for a reference to evidence in your final explanation. Mayura translates the coach’s question. Listening sends the prompt to Bulbul.</p>
     <p>Record only your own voice. Omit sensitive details. The app server does not save audio. Lab entries and selected practice language stay in this browser unless you export them. The interface around the practice prompts is in English.</p>
     ${action('close','Done')}`);
   }
@@ -428,29 +428,6 @@
       if(id===modalEpoch)status.textContent='The spoken viva could not start. You can still type your note.';
     }
   }
-  async function viva(){
-    if(!s.fixed||s.phase!=='justify')return;
-    if(!live)return showCard(practiceCard(),'Local practice · Ohm’s law');
-    show('Practise a viva',`<p>Gemma 4 can choose a question based on your explanation and the readings. BoloCircuit calculates the answer.</p>
-      <p class="sub">Send the current explanation and readings to Token Factory, or practise locally without sending anything.</p>
-      ${action('loadViva','Send explanation and get a question','primary',!s.explanation.trim())}
-      ${!s.explanation.trim()?'<p class="sub">Write a short explanation first to use Gemma 4.</p>':''}
-      ${action('localViva','Use a local question','plain')}`);
-  }
-  async function loadViva(){
-    if(!s.fixed||!s.explanation.trim())return;
-    show('Practise a viva','<p role="status">Choosing a question from your readings…</p>');
-    const id=modalEpoch;
-    try {
-      const context={supply:s.board.supply,resistance:s.board.resistance,readings:s.readings,
-        repair:english[fixKeys[s.board.fault]],current:truth().current};
-      const card=await Voice.post('viva',{text:s.explanation.trim(),lang,stage:'explain',context});
-      if(id!==modalEpoch)return;
-      track('Token Factory');showCard(card,'Token Factory · Gemma 4 selected this question');
-    }catch{
-      if(id===modalEpoch)showCard(practiceCard(),'Gemma 4 unavailable · Local practice');
-    }
-  }
   async function speak(feedback){
     const text=feedback?s.feedback?.text:$('#prompt').textContent;
     const locale=feedback&&!s.feedback.translated?'en-IN':lang;
@@ -526,8 +503,6 @@
       case 'secondExplanation':secondExplanation();break;
       case 'voiceViva':voiceVivaDialog();break;
       case 'startVoiceViva':startVoiceViva(b);break;
-      case 'viva':viva();break;
-      case 'loadViva':loadViva();break;
       case 'localViva':showCard(practiceCard(),'Local practice · Ohm’s law');break;
       case 'ask':ask();break;
       case 'note':useNote($('#transcript').value.trim());shut();render();break;

@@ -20,6 +20,12 @@ With your private server key set, run `npm run smoke:live`. This optional test m
 | Start a blind challenge | No candidate list or tutor hints while solving. A new board always changes the previous fault, supply and resistance. |
 | Disconnect the provider | Ask for coaching, then keep the note without AI. The local simulation still finishes. |
 
+## Live integration evidence
+
+The original five models (Saaras, Sarvam 105B, Mayura, Bulbul and Sarvam Prism) returned live responses in the model smoke test. The public browser confirmed the Gemma 4 second explanation, microphone dictation and worksheet preview. The project owner reported completing the spoken viva from BoloCircuit after testing the agent in Sarvam’s dashboard. These are functional checks with sample inputs. The hosted demo video shows the simulator and the live Gemma 4 step.
+
+To verify the hosted build, open `/api/status` for configured capabilities, then `/demo.html` to play or seek in the MP4. The status route does not spend credits or place a call.
+
 ## Pilot with classmates
 
 Get consent for a short practice session. Use a participant code. Keep no names, audio or screenshots of personal details. Let the participant pick a language, predict, probe, repair and explain one guided board. Then let them handle one unseen board alone. Record the attempt even if they do not finish. Do not coach in the blind round.
