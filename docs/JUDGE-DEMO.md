@@ -1,4 +1,6 @@
-# BoloCircuit judge demo
+# BoloCircuit recording guide
+
+This is the script for recording a fresh walkthrough with Hindi speech and coaching. The [published video](https://bolocircuit-sarvam-lab.onrender.com/demo.html) shows the guided repair, a live Gemma 4 reply and the blind challenge. It links to the current hands-on walkthrough.
 
 Record on the public HTTPS deployment with a fresh browser session. Allow the service to wake and test the mic before recording. Use the default guided board (5 V, 330 Ω) and keep Hindi selected for the full guided run. Some controls are in English. Show their actual labels and keep the real transcript and coach reply visible.
 

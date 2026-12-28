@@ -4,7 +4,7 @@
 
 Sarvam Year-End Hackathon 2026 · Learn a New Skill · Divyanshu Kumar, DIT University
 
-[Open the public lab](https://bolocircuit-sarvam-lab.onrender.com) · [Watch the 75-second demo](https://bolocircuit-sarvam-lab.onrender.com/demo.html) · [Download the MP4](https://raw.githubusercontent.com/Divyanshu1916/BoloCircuit/main/public/BoloCircuit-Demo-Narrated.mp4) · [75-second recording guide](docs/JUDGE-DEMO.md)
+[Open the public lab](https://bolocircuit-sarvam-lab.onrender.com) · [Watch the 75-second demo](https://bolocircuit-sarvam-lab.onrender.com/demo.html) · [Download the MP4](https://raw.githubusercontent.com/Divyanshu1916/BoloCircuit/main/public/BoloCircuit-Demo-Narrated.mp4) · [Live walkthrough](https://bolocircuit-sarvam-lab.onrender.com/demo.html#live-walkthrough)
 
 ## Try the judge walkthrough
 
@@ -13,7 +13,8 @@ The video combines the guided simulator walkthrough, a live Gemma 4 reply and th
 1. Open the public lab. The free Render instance may take a minute to wake.
 2. Keep the default **Guided lab** board. Select **हिन्दी** and, when available, open **Speak or type your idea**. Record or type: “मुझे लगता है कि जंपर ढीला है। मैं पॉइंट बी मापना चाहता हूँ। वहाँ शून्य वोल्ट होना चाहिए।” Review and correct the transcript or suggested controls before measuring.
 3. Compare a **0 V** prediction with the actual **5 V at B**. Measure **C**, then test **Reconnect jumper** followed by **Flip LED**. The default board shows **9.09 mA** after the correct repair.
-4. Explain your repair using the measured voltage. Request feedback if the coach is available, save to the **Lab book**, then try **Blind challenge**. If voice or coaching is unavailable, choose a fault manually and type your explanation.
+4. Explain your repair using the measured voltage. Ask the coach for feedback if available and **Save to lab book**. If voice or coaching is unavailable, choose a fault manually and type your explanation.
+5. After saving, choose **Plan my next practice with Cowork** to get a 10-minute exercise from your aggregate lab counts. Then try **Blind challenge** and open **Lab book → Guided vs blind practice** to compare correct predictions and first-try repairs.
 
 ## Run locally
 
@@ -45,9 +46,9 @@ Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Windows users can also doub
 | Separate | Test C with a 5 V prediction. | C is also 5 V. Only the reversed LED fits this single-fault model. |
 | Repair | First reconnect the jumper. Then flip the LED. | The first change fails. The second lights the LED. C falls to 2 V and current becomes 9.09 mA. |
 | Explain | Write or speak the evidence and save the entry. | The lab book preserves the first guess, readings, repair attempts and explanation. |
-| Transfer | Choose the blind challenge. | A different fault, supply and resistance. No candidate list, field guide or diagnosis hints while solving. |
+| Transfer | Choose the blind challenge. | A different fault, supply and resistance. The learner sets their own hunch, probe and voltage. Voice transcription remains available to record an idea. |
 
-One board supports 4 causes × 4 source settings × 4 resistance values. These are 64 configurations of **one topology**. In either mode the readings must isolate a single cause before repairs unlock. Blind mode still tells you whether more evidence is needed. A completed repair is recorded separately from the evidence estimate. Skipping the note stores only the metrics, without the written idea or explanation.
+One board supports 4 causes × 4 source settings × 4 resistance values. These are 64 configurations of **one topology**. In either mode the readings must isolate a single cause before repairs unlock. Blind mode still tells you whether more evidence is needed. The lab book separates guided and blind practice using saved repairs and raw counts. Different boards can have different difficulty. A completed repair is recorded separately from the evidence estimate. Skipping the note stores only the metrics, without the written idea or explanation.
 
 ## Why use Sarvam?
 
@@ -63,7 +64,7 @@ One board supports 4 causes × 4 source settings × 4 resistance values. These a
 | Document AI | Reads a worksheet image into a draft the learner can review and edit. | Public API test and browser worksheet preview. |
 | Voice Agents | Runs a short spoken viva after the guided reversed-LED repair. | Sarvam test panel and project-owner confirmation of a completed public BoloCircuit call. |
 | Content Studio | Dubs the 15-second field-guide recap in Hindi with the Ishita preset voice. | [Play the Hindi recap](https://bolocircuit-sarvam-lab.onrender.com/demo.html#field-guide-recap). The free export includes Sarvam’s watermark. [Workflow](docs/DUBBING.md) |
-| Cowork | Turns aggregate lab-book counts into a 10-minute practice plan. Open **Lab book → Prepare a Cowork study plan** to generate a plan in the app when the server has Cowork access. The copy option works with a private Study Coach. | Native Cowork playground test with sample counts. [Instructor workflow](docs/INSTRUCTOR.md#plan-a-follow-up-exercise-with-cowork) |
+| Cowork | Turns aggregate lab-book counts into a 10-minute practice plan. Open **Lab book → Prepare a Cowork study plan** to generate a plan in the app when the server has Cowork access. The copy option works with a private Study Coach. | Live Render request returned a plan focused on B, with A correctly identified as untested. [Instructor workflow](docs/INSTRUCTOR.md#plan-a-follow-up-exercise-with-cowork) |
 
 [Validation notes](docs/VALIDATION.md)
 

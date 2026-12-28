@@ -4,6 +4,10 @@
 
 Run `npm test` from the root. Node's built-in test runner starts temporary loopback servers and substitutes a provider only inside the tests. No key, speech or credits are needed. The checks cover the meter truth table, combinations of measured points, the correct fix, wrong repairs, language dictionaries, request validation, rate limits and provider response handling. A passing run says nothing about live transcription quality.
 
+## Guided and blind browser regression check
+
+The local Chromium check exercised the full guided repair, a subsequent blind repair, the guided-versus-blind lab-book comparison and reload persistence at 320, 390 and 1280 pixels. It checked keyboard focus after probe selection and a failed repair. The guided feedback still cited B when a later reading at A agreed with the original hunch. The blind idea dialog accepted notes without exposing the coaching action. The in-app Cowork call used a fixture response and the check verified that the outgoing body contained counts only. The live provider check is recorded separately below.
+
 ## Before showing the Sarvam mode
 
 With your private server key set, run `npm run smoke:live`. This optional test makes real, billable API requests. It sends a built-in Hindi sentence to Bulbul and the resulting synthetic WAV to Saaras. It separately tests 105B, Mayura and Prism on fixed prediction and explanation examples. It does not save audio or your key. It checks model access and response shape. A human still needs to check whether the words and technical terms sound right. Do not treat this as a user pilot.
@@ -24,7 +28,7 @@ With your private server key set, run `npm run smoke:live`. This optional test m
 
 The original five models (Saaras, Sarvam 105B, Mayura, Bulbul and Sarvam Prism) returned live responses in the model smoke test. The public browser confirmed the Gemma 4 second explanation, microphone dictation and worksheet preview. The project owner reported completing the spoken viva from BoloCircuit after testing the agent in Sarvam’s dashboard. These are functional checks with sample inputs. The hosted demo video shows the simulator and the live Gemma 4 step.
 
-Content Studio completed a live Hindi dub of the 15-second field-guide recap with a single Ishita preset voice. The downloaded MP4 decoded successfully and is playable in the public field-guide recap. A live Cowork Playground test sent sample aggregate counts for two solved boards. The private Study Coach identified B as the weakest tested probe (1 of 2) and treated A as untested. After refining the coach’s instructions, the retest measured B and C before recommending Flip LED for the guided board. See the [instructor workflow](INSTRUCTOR.md#plan-a-follow-up-exercise-with-cowork) for the handoff.
+Content Studio completed a live Hindi dub of the 15-second field-guide recap with a single Ishita preset voice. The downloaded MP4 decoded successfully and is playable in the public field-guide recap. A live Cowork Playground test sent sample aggregate counts for two solved boards. The private Study Coach identified B as the weakest tested probe (1 of 2) and treated A as untested. After refining the coach’s instructions, the retest measured B and C before recommending Flip LED for the guided board. The public Render endpoint also returned a plan for two solved sample boards. It prioritised B (1 of 2 correct), reported C as 2 of 2 correct and left A untested. See the [instructor workflow](INSTRUCTOR.md#plan-a-follow-up-exercise-with-cowork) for setup.
 
 To verify the hosted build, open `/api/status` for configured capabilities, then `/demo.html` to play or seek in the MP4. The status route does not spend credits or place a call.
 

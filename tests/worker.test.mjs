@@ -6,7 +6,7 @@ const source=await bundle();
 const {default:worker}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 const run=(path,opts,env={})=>worker.fetch(new Request('https://example.org'+path,opts),env);
 test('edge build serves the workbench, product guide, narrated demo and captions',async()=>{
-  for(const path of ['/', '/resources','/demo','/narration.vtt','/app.js','/fonts/display.woff','/workbench.jpg']){
+  for(const path of ['/', '/resources','/demo','/narration.vtt','/BoloCircuit-Field-Guide-hi.mp4','/app.js','/fonts/display.woff','/workbench.jpg']){
     const res=await run(path);
     assert.equal(res.status,200);
     const file={'/':'/index.html','/demo':'/demo.html','/resources':'/resources.html'}[path]||path;

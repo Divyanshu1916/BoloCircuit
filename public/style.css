@@ -203,3 +203,11 @@ details p{font-size:.92rem}
 @media(max-width:440px){.bench-links{gap:.6rem!important}.bench-links a{font-size:.875rem}.bench-links #connection{width:100%;justify-content:flex-start}}
 
 #studyPlanAnswer p { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.practice-comparison { padding: 14px; border-radius: 13px; background: var(--shade); }
+.practice-comparison table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 8px; font-size: .88rem; }
+.practice-comparison th, .practice-comparison td {
+  padding: 7px 4px; border-bottom: 1px solid var(--line); text-align: center; overflow-wrap: anywhere;
+}
+.practice-comparison th:first-child { text-align: left; }
+.practice-comparison p:last-child { margin-bottom: 0; }

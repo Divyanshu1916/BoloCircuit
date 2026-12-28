@@ -7,7 +7,7 @@ const files={
   'index.html':'text/html; charset=utf-8', 'resources.html':'text/html; charset=utf-8',
   'demo.html':'text/html; charset=utf-8', 'icon.svg':'image/svg+xml', 'style.css':'text/css',
   'BoloCircuit-Demo-Voiceover.mp4':'video/mp4', 'narration.vtt':'text/vtt; charset=utf-8',
-  'BoloCircuit-Demo-Narrated.mp4':'video/mp4', 'BoloCircuit-Field-Guide-Recap.mp4':'video/mp4',
+  'BoloCircuit-Demo-Narrated.mp4':'video/mp4', 'BoloCircuit-Field-Guide-Recap.mp4':'video/mp4', 'BoloCircuit-Field-Guide-hi.mp4':'video/mp4',
   'workbench.jpg':'image/jpeg',
 };
 for(const name of ['board','engine','app','languages','speech','study-plan'])files[name+'.js']='text/javascript; charset=utf-8';

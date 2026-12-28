@@ -106,6 +106,7 @@
     const label=s.intent?'Review your idea':live?'Speak or type your idea':'Write your idea';
     return action('talk',icon(live?'mic':'pen',18)+label,'soft');
   }
+  const canAskCoach=()=>live&&(!s.blind||s.fixed);
   function coachReply(){
     if (s.blind&&!s.fixed) return '';
     return s.feedback?`<aside class="tutor"><b>${icon('wave',15)} Sarvam 105B ${s.feedback.translated?' · Mayura':''}</b>
@@ -134,12 +135,15 @@
         <div class="hrow">${action('back',last?'Last reading':'Edit hunch','link')}${!s.blind&&!last?action('hint',icon('led',17)+' Get a hint','link'):''}</div></div>`;
     }else if(phase==='result'){
       const correct=last.actual===last.predict, unique=possible.length===1;
-      const support=possible.includes(s.guess);
+      const hunchReadings=Bench.solve({...s.board,fault:s.guess});
+      const contradiction=s.tests.find(test=>hunchReadings[test.node]!==test.actual);
+      const evidence=contradiction||last;
       inner=heading(last.node+' reads '+nV(last.actual),correct?L.match:L.mismatch)+
          `<div class="comparison">${line('Your prediction',nV(last.predict))}${line('Meter at '+last.node,nV(last.actual))}</div>`+
         (s.blind?`<p>${unique?'You have enough readings to choose a repair.':'Another reading is needed to separate the possible faults.'}</p>`:
-         `<div class="finding"><strong>${support?'Your hunch still fits':'Your hunch is ruled out'}</strong>
-          <p>${translateHTML(L[s.guess])} would give ${nV(Bench.solve({...s.board,fault:s.guess})[last.node])} at ${last.node}. ${unique?'One fault fits.':possible.length+' faults still fit.'}</p>
+         `<div class="finding"><strong>${contradiction?'Your hunch is ruled out':'Your hunch still fits'}</strong>
+          <p>${translateHTML(L[s.guess])} would give ${nV(hunchReadings[evidence.node])} at ${evidence.node}.
+          ${contradiction?'You measured '+nV(contradiction.actual)+' there. ':''}${unique?'One fault fits.':possible.length+' faults still fit.'}</p>
           <div class="tags">${possible.map(id=>`<span>${translateHTML(L[id])}</span>`).join('')}</div></div>`)+
           `<div class="push">${unique?action('torepair','Choose a repair'):action('more','Test another point')}
           ${unique&&s.tests.length<3?action('more','Test another point','plain'):''}</div>`;
@@ -162,7 +166,8 @@
       `<div class="comparison">${line('First hunch',s.guess===s.board.fault?'Correct':'Revised') }${line('Probe predictions',s.tests.filter(x=>x.predict===x.actual).length+' / '+s.tests.length)}
        ${line('Repair attempts',s.attempts.length)}${line('LED current',restored.current.toFixed(2)+' mA')}</div>
        <p class="reason">${why(s.board.fault)} The resistor drops ${+(s.board.supply-2).toFixed(2)} V. At ${s.board.resistance} Ω, that gives ${restored.current.toFixed(2)} mA.</p>
-       <div class="push">${action('new',icon('shuffle')+(s.blind?'Another blind challenge':'Try a blind challenge'))}${action('book','Review lab book','plain')}</div>`;
+       <div class="push">${action('new',icon('shuffle')+(s.blind?'Another blind challenge':'Try a blind challenge'))}${action('book','Review lab book','plain')}
+         ${s.saved&&coworkAvailable?action('studyPlan','Plan my next practice with Cowork','soft'):''}</div>`;
     }
     panel.innerHTML=graph(step)+inner;
   }
@@ -176,9 +181,10 @@
     const focus=document.activeElement;
     const restore=focus?.dataset.act;
     const val=focus?.dataset.value;
+    const region=focus?.closest('#coach, #board, #readings')||document;
     choosePage();displayCoach();
     if(restore&&!focus.isConnected){
-      const target=[...document.querySelectorAll('button[data-act]')].find(el=>el.dataset.act===restore&&el.dataset.value===val&&!el.disabled);
+      const target=[...region.querySelectorAll('button[data-act]')].find(el=>el.dataset.act===restore&&el.dataset.value===val&&!el.disabled);
       target?.focus({preventScroll:true});
     }
   }
@@ -218,6 +224,24 @@
     <p><a href="./demo.html#field-guide-recap" target="_blank" rel="noopener">Watch the 15-second field guide recap</a></p>
     <h3>What’s simplified?</h3><p>One ideal voltage source, one fault, weak pull-downs on disconnected points and a fixed 2 V LED drop. Ground is the reference for every reading. The LED current in milliamps is 1,000 × (supply voltage − 2) ÷ resistance when healthy.</p>
     <p class="sub">This is a simulation. Real disconnected nodes can float. Reversed LEDs can be damaged. Keep experiments inside this lab.</p>${action('close','Back to workbench')}`);
+  function practiceComparison(){
+    const rows=['Guided','Blind'].map(mode=>{
+      const { solved_boards, first_fix_count, probes }=StudyPlan.summarize(records.filter(entry=>entry.mode===mode));
+      const predictions=names.reduce((total,point)=>total+probes[point].predictions,0);
+      const correct=names.reduce((total,point)=>total+probes[point].correct,0);
+      return `<tr><th scope="row">${mode}</th><td>${solved_boards}</td>
+        <td>${predictions?correct+' / '+predictions:'—'}</td>
+        <td>${solved_boards?first_fix_count+' / '+solved_boards:'—'}</td></tr>`;
+    }).join('');
+    const nextPractice=records.some(entry=>entry.mode==='Blind')?'':'<p>Try a blind challenge to add an independent attempt.</p>';
+    return `<section class="practice-comparison" aria-labelledby="practiceTitle">
+      <h3 id="practiceTitle">Guided vs blind practice</h3>
+      <table><thead><tr><th scope="col">Mode</th><th scope="col">Solved</th>
+        <th scope="col">Correct predictions</th><th scope="col">First-try repairs</th></tr></thead>
+        <tbody>${rows}</tbody></table>
+      <p class="sub">Saved repairs only. Each probe counts once per board.</p>${nextPractice}
+    </section>`;
+  }
   function book(){
     const entries=records.map((r,i)=>`<details ${i===0?'open':''}><summary>${safe(r.mode)} · ${english[r.fault]} <small>${safe(new Date(r.date).toLocaleString('en-IN',{dateStyle:'short',timeStyle:'short'}))}</small></summary>
       ${line('Board',r.supply+' V · '+r.resistance+' Ω')}${line('First hunch',english[r.guess])}
@@ -227,7 +251,7 @@
       ${r.explanation?`<p><b>Explanation</b> ${safe(r.explanation)}</p>`:''}
       <p class="sub">${why(r.fault)}</p>
       ${r.products?.length?line('Sarvam calls succeeded',r.products.join(', ')):''}</details>`).join('');
-    show('Lab book',records.length?`<p>Up to 20 recent repairs on this device. Notes are included in the download.</p>${action('export',icon('download')+' Export lab book','soft')}${globalThis.StudyPlan?action('studyPlan','Prepare a Cowork study plan','soft'):''}${entries}${action('clear','Clear saved entries','plain')}`:
+    show('Lab book',records.length?`<p>Up to 20 recent repairs on this device. Notes are included in the download.</p>${practiceComparison()}${action('export',icon('download')+' Export lab book','soft')}${globalThis.StudyPlan?action('studyPlan','Prepare a Cowork study plan','soft'):''}${entries}${action('clear','Clear saved entries','plain')}`:
       `<p>Your first entry will appear here after you repair a circuit and finish the explanation step.</p>${action('close','Back to the lab')}`);
   }
   function studyPlan(){
@@ -242,13 +266,16 @@
     }).join('');
     show('Plan your next practice',`<p>Review your counts. ${coworkAvailable?'Generate a plan here or copy the request into your Cowork workspace.':'Copy the request into your Cowork workspace.'} The request includes counts only. Your lab notes, dates and recordings stay here.</p>
       <div class="comparison">${line('Solved boards',summary.solved_boards)}${line('Fixed on first try',summary.first_fix_count)}${probeCounts}</div>
-      <textarea id="studyPlanRequest" rows="6" readonly aria-label="Cowork study-plan request">${safe(StudyPlan.request(summary))}</textarea>
+      ${coworkAvailable?action('generateStudyPlan','Generate with Cowork','primary'):''}
       <p id="studyPlanStatus" class="sub" role="status"></p>
-      <div id="studyPlanAnswer" hidden><h3>Your 10-minute study plan</h3><p></p></div>
-      <div class="push">${coworkAvailable?action('generateStudyPlan','Generate with Cowork','primary'):''}
-      ${action('copyStudyPlan','Copy Cowork request',coworkAvailable?'soft':'primary')}
-      <a href="https://indus.sarvam.ai/indus" target="_blank" rel="noopener noreferrer">Open Indus Cowork</a>
-      ${action('book','Back to lab book','plain')}</div>`);
+      <div id="studyPlanAnswer" hidden><h3 tabindex="-1">Your 10-minute study plan</h3><p></p></div>
+      <details id="studyPlanCopy" ${coworkAvailable?'':'open'}><summary>Copy the request for Indus Cowork</summary>
+        <textarea id="studyPlanRequest" rows="6" readonly aria-label="Cowork study-plan request">${safe(StudyPlan.request(summary))}</textarea>
+        <div class="push">${action('copyStudyPlan','Copy Cowork request','soft')}
+          <a href="https://indus.sarvam.ai/indus" target="_blank" rel="noopener noreferrer">Open Indus Cowork</a>
+        </div>
+      </details>
+      ${action('book','Back to lab book','plain')}`);
   }
   async function generateStudyPlan(button){
     const status=$('#studyPlanStatus'), answer=$('#studyPlanAnswer'), id=modalEpoch;
@@ -269,6 +296,7 @@
       answer.querySelector('p').textContent=data.text;
       answer.hidden=false;
       status.textContent='Your Cowork study plan is ready.';
+      answer.querySelector('h3').focus();
     }catch{
       if(id===modalEpoch)status.textContent='Could not reach Cowork. You can copy the request instead.';
     }finally{
@@ -288,7 +316,7 @@
   function settings(){
     show('Connection & privacy',`<h3>${live?'Sarvam configured':'Local practice'}</h3><p>${live?'A server key is configured. A successful model response confirms access.':'Practice with a local circuit model and built-in prompts in 11 languages. The speaker uses a local device voice when available. AI coaching and speech input need a server configured with a Sarvam key.'}</p>
     <p><a href="./resources.html#products" target="_blank" rel="noopener">How the Sarvam tools work</a></p>
-    <h3>What leaves the browser?</h3><p>In connected mode, your first recording goes to Saaras. Dictate turns your recorded explanation into a draft. If you choose to read a worksheet, the image goes to Document AI. A second explanation sends your explanation and readings to Gemma 4 via Token Factory. Starting the spoken viva sends microphone audio to Sarvam Voice Agents. Asking for coaching sends your words and visible measurements to Sarvam 105B. Prism looks for a reference to evidence in your final explanation. Mayura translates the coach’s question. Listening sends the prompt to Bulbul.</p>
+    <h3>What leaves the browser?</h3><p>In connected mode, your first recording goes to Saaras. Dictate turns your recorded explanation into a draft. If you choose to read a worksheet, the image goes to Document AI. A second explanation sends your explanation and readings to Gemma 4 via Token Factory. Starting the spoken viva sends microphone audio to Sarvam Voice Agents. Generating a Cowork plan sends only aggregate lab-book counts. Asking for coaching sends your words and visible measurements to Sarvam 105B. Prism looks for a reference to evidence in your final explanation. Mayura translates the coach’s question. Listening sends the prompt to Bulbul.</p>
     <p>Record only your own voice. Omit sensitive details. The app server does not save audio. Lab entries and selected practice language stay in this browser unless you export them. The interface around the practice prompts is in English.</p>
     ${action('close','Done')}`);
   }
@@ -299,9 +327,10 @@
     show(after?'Explain your repair':'Your working theory',`<p lang="${Voice.webLocale(lang)}">${after?L.explain:L.intro}</p>
       ${live?action('record',icon('mic')+' Record up to 22 seconds','soft'):''}
       ${live&&after?'<details hidden><summary>Compare with the raw recording transcript</summary><p id="rawText"></p></details>':''}
+      ${s.blind&&!s.fixed?'<p class="sub">Choose the fault, probe and voltage yourself. This note records your reasoning.</p>':''}
       <textarea id="transcript" maxlength="600" rows="4" aria-label="Editable transcript or idea" placeholder="${after?'Which measurement changed your mind?':'I think the jumper is loose. I’d check B.'}">${safe(text)}</textarea>
       <p class="sub" id="talkStatus" role="status">${live?(after?'Dictate will prepare your spoken lab note. Verify all voltages and letters.':'Saaras transcribes your voice. Include a test point and voltage, then review the draft.'):'Local note only. Choose the matching fault on the workbench.'}</p>
-      ${live?action('ask',icon('wave')+(s.blind&&!s.fixed?' Set up my prediction':' Ask the coach'),'primary',!text.trim()):''}
+      ${canAskCoach()?action('ask',icon('wave')+' Ask the coach','primary',!text.trim()):''}
       ${action('note',live?'Keep this note':'Use this note',live?'plain':'primary',!text.trim())}
       ${live?'<details class="worksheet"><summary>Read a worksheet with Document AI</summary><p class="sub">Crop to your own exercise. Remove names and personal details. Reading sends the selected JPEG or PNG (up to 1 MiB) to Sarvam. Check the draft before using it.</p><input type="file" accept="image/jpeg,image/png" aria-label="Worksheet image" id="sheet"><button data-act="readSheet" class="soft" disabled>Read selected image</button><p role="status" class="sub" id="sheetStatus"></p><div hidden id="draftBox"><textarea id="draft" rows="3" readonly aria-label="Extracted worksheet text"></textarea><button class="soft" data-act="appendSheet">Add draft to note</button></div></details>':''}`);
     $('#transcript').focus();
@@ -371,6 +400,7 @@
     }else{if(s.intent!==text){s.suggested=null;s.suggestedV=null;}s.intent=text;s.feedback=null;}
   }
   async function ask(){
+    if(!canAskCoach())return;
     const box=$('#transcript'),status=$('#talkStatus'),id=modalEpoch;
     const text=box.value.trim();if(!text)return;
     const after=s.phase==='justify';
@@ -383,7 +413,7 @@
       if(id!==modalEpoch)return;
       track('Sarvam 105B');
       let reply=result.feedback,translated=false;
-      if(lang!=='en-IN'&&(!s.blind||after)){
+      if(lang!=='en-IN'){
         try{reply=(await Voice.post('translate',{text:reply,lang})).text;translated=true;}
         catch{if(id===modalEpoch)notify('Translation unavailable. Showing the English question.');}
       }
@@ -518,7 +548,10 @@
     s.attempts.push(s.repair);
     s.fixed=Bench.solve(Bench.repair(s.board,s.repair)).lit;
     if(s.fixed){s.point='C';s.feedback=null;advance('justify');}
-    else{s.repair='';render();}
+    else{
+      s.repair='';advance('repair');
+      notify(L.again);
+    }
   }
   function switchTo(mode){
     const change=()=>{start(mode,mode?Bench.next(s.board):Bench.make('led'));window.scrollTo(0,0);};
@@ -577,15 +610,24 @@
       case 'erase':records=[];try{localStorage.removeItem('bolocircuit-v1');}catch{} updates();book();break;
     }
   });
-  start();
-  // The single-file edition intentionally has no remote traffic.
-  if(location.protocol!=='file:'&&!window.LOCAL_EDITION){
-    fetch('/api/status',{signal:AbortSignal.timeout(4000)}).then(r=>r.ok?r.json():null).then(data=>{
+  async function checkConnection(retry=true){
+    try {
+      const response=await fetch('/api/status',{signal:AbortSignal.timeout(4000)});
+      if(response.status>=500)throw new Error("Connection check failed.");
+      if(!response.ok)return;
+      const data=await response.json();
       voiceViva=data?.voiceViva===true;
       coworkAvailable=data?.coworkStudyPlan===true;
-      if(data?.live===true)live=true;
-      if(live||voiceViva){updates();if(!modal.open&&['idea','justify'].includes(s.phase))displayCoach();}
-    }).catch(()=>{});
+      live=data?.live===true;
+      if(live||voiceViva||coworkAvailable){
+        updates();
+        if(!modal.open&&document.activeElement?.id!=='explain')render();
+      }
+    } catch {
+      if(retry)setTimeout(()=>checkConnection(false),2000);
+    }
   }
+  start();
+  // The single-file edition intentionally has no remote traffic.
+  if(location.protocol!=='file:'&&!window.LOCAL_EDITION)checkConnection();
 })();
-
