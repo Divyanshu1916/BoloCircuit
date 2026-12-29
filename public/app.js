@@ -107,6 +107,7 @@
     return action('talk',icon(live?'mic':'pen',18)+label,'soft');
   }
   const canAskCoach=()=>live&&(!s.blind||s.fixed);
+  const canAskFollowUp=()=>live&&!s.blind&&s.phase==='result'&&candidates().length>1;
   function coachReply(){
     if (s.blind&&!s.fixed) return '';
     return s.feedback?`<aside class="tutor"><b>${icon('wave',15)} Sarvam 105B ${s.feedback.translated?' · Mayura':''}</b>
@@ -146,7 +147,8 @@
           ${contradiction?'You measured '+nV(contradiction.actual)+' there. ':''}${unique?'One fault fits.':possible.length+' faults still fit.'}</p>
           <div class="tags">${possible.map(id=>`<span>${translateHTML(L[id])}</span>`).join('')}</div></div>`)+
           `<div class="push">${unique?action('torepair','Choose a repair'):action('more','Test another point')}
-          ${unique&&s.tests.length<3?action('more','Test another point','plain'):''}</div>`;
+          ${unique&&s.tests.length<3?action('more','Test another point','plain'):''}</div>`+
+        (canAskFollowUp()?coachReply()+action('talk','Get a coaching question','soft'):'');
     }else if(phase==='repair'){
       inner=heading('Make one change',L.repair)+
         (s.attempts.length?`<p class="warn">${L.again}</p>`:'')+choices(true)+
@@ -322,6 +324,16 @@
   }
   function track(name){s.used.push(name);updates();}
   function talk(){
+    if(canAskFollowUp()){
+      show('Think about your reading',`<p>Say what your reading suggests, then ask for a question to help you decide what to test next.</p>
+        ${action('record',icon('mic')+' Record up to 22 seconds','soft')}
+        <textarea id="transcript" maxlength="600" rows="4" aria-label="Your reasoning"></textarea>
+        <p class="sub" id="talkStatus" role="status">Speak or type in your practice language.</p>
+        ${action('ask','Ask the coach','primary',true)}
+        ${action('close','Back to readings','plain')}`);
+      $('#transcript').focus();
+      return;
+    }
     const after=s.phase==='justify';
     const text=after?s.explanation:s.intent;
     show(after?'Explain your repair':'Your working theory',`<p lang="${Voice.webLocale(lang)}">${after?L.explain:L.intro}</p>
@@ -403,7 +415,7 @@
     if(!canAskCoach())return;
     const box=$('#transcript'),status=$('#talkStatus'),id=modalEpoch;
     const text=box.value.trim();if(!text)return;
-    const after=s.phase==='justify';
+    const after=s.phase==='justify', followUp=canAskFollowUp();
     const context={supply:s.board.supply,resistance:s.board.resistance,readings:s.readings};
     if(after)Object.assign(context,{repair:english[fixKeys[s.board.fault]],current:truth().current});
     const btn=$('[data-act=record]');
@@ -419,6 +431,11 @@
       }
       if(id!==modalEpoch)return;
       if(translated)track('Mayura');
+      if(followUp){
+        s.feedback={text:reply,translated};
+        shut();render();
+        return;
+      }
       useNote(text);
       s.feedback={text:reply,translated};
       if(after){
@@ -435,7 +452,9 @@
     }catch(e){
       if(id!==modalEpoch)return;
       box.disabled=false;btn.disabled=false;toggleSend();
-      status.textContent='Coaching unavailable. '+e.message+' You can keep your note.';
+      status.textContent=followUp
+        ? 'Coaching unavailable. Go back to your readings and choose another point.'
+        : 'Coaching unavailable. '+e.message+' You can keep your note.';
     }
   }
   function practiceCard(){

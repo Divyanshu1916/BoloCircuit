@@ -12,7 +12,7 @@ The video combines the guided simulator walkthrough, a live Gemma 4 reply and th
 
 1. Open the public lab. The free Render instance may take a minute to wake.
 2. Keep the default **Guided lab** board. Select **हिन्दी** and, when available, open **Speak or type your idea**. Record or type: “मुझे लगता है कि जंपर ढीला है। मैं पॉइंट बी मापना चाहता हूँ। वहाँ शून्य वोल्ट होना चाहिए।” Review and correct the transcript or suggested controls before measuring.
-3. Compare a **0 V** prediction with the actual **5 V at B**. Measure **C**, then test **Reconnect jumper** followed by **Flip LED**. The default board shows **9.09 mA** after the correct repair.
+3. Compare a **0 V** prediction with the actual **5 V at B**. Two faults still fit. In connected mode, choose **Get a coaching question** and say or type what the reading suggests. Sarvam 105B uses the readings you have taken to ask a follow-up question. You choose the next probe and prediction. You can also go straight to **Test another point**. Measure **C**, then test **Flip LED**. The default board shows **9.09 mA** after the correct repair.
 4. Explain your repair using the measured voltage. Ask the coach for feedback if available and **Save to lab book**. If voice or coaching is unavailable, choose a fault manually and type your explanation.
 5. After saving, choose **Plan my next practice with Cowork** to get a 10-minute exercise from your aggregate lab counts. Then try **Blind challenge** and open **Lab book → Guided vs blind practice** to compare correct predictions and first-try repairs.
 
