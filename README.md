@@ -37,6 +37,10 @@ Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Windows users can also doub
 
 “Local practice” means the built-in simulation and translated exercises are available. “Sarvam configured” means the server has a key and budget. It cannot verify your key until a model answers. The footer lists successful products during an attempt. Device speech can be used locally when a matching installed voice is available.
 
+## Observed lab-book session
+
+I completed four additional guided and blind repairs in the public app. The lab book showed six saved repairs total, including two already present. [Review the four-record session snapshot](docs/OBSERVED-LAB-BOOK-SESSION.md). The app’s own saved entries remain in browser local storage; this repository file is a reviewable snapshot, not a sync of that browser storage.
+
 ## Reproducible challenge
 
 | Step | Action | Observable result |
