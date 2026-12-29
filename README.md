@@ -4,7 +4,7 @@
 
 Sarvam Year-End Hackathon 2026 · Learn a New Skill · Divyanshu Kumar, DIT University
 
-[Open the public lab](https://bolocircuit-sarvam-lab.onrender.com) · [Watch the 75-second demo](https://bolocircuit-sarvam-lab.onrender.com/demo.html) · [Download the MP4](https://raw.githubusercontent.com/Divyanshu1916/BoloCircuit/main/public/BoloCircuit-Demo-Narrated.mp4) · [Live walkthrough](https://bolocircuit-sarvam-lab.onrender.com/demo.html#live-walkthrough)
+[Open the public lab](https://bolocircuit-sarvam-lab.onrender.com) · [Watch the 75-second demo](https://bolocircuit-sarvam-lab.onrender.com/demo.html) · [Download the MP4](https://raw.githubusercontent.com/Divyanshu1916/BoloCircuit/main/public/BoloCircuit-Demo-Narrated.mp4) · [Live walkthrough](https://bolocircuit-sarvam-lab.onrender.com/demo.html#live-walkthrough) · [Watch the 20-second coaching update](https://bolocircuit-sarvam-lab.onrender.com/demo.html#coaching-follow-up)
 
 ## Try the judge walkthrough
 
